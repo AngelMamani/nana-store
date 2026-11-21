@@ -33,7 +33,7 @@ import { buildReceiptTicket } from "../../domain/ordering/receipt.ts"
 import { container } from "../../infrastructure/composition/container.ts"
 import { printReceipt } from "../../infrastructure/ordering/thermal-printer.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
-import { showAdminError, showAdminSuccess } from "./admin-alerts.ts"
+import { confirmAdminAction, showAdminError } from "./admin-alerts.ts"
 
 type DraftLine = OrderLine & { key: string }
 
@@ -227,37 +227,48 @@ export function AdminStoreSaleForm({
     try {
       if (order) await container.updateStoreSale(order, payload)
       else await container.recordStoreSale(payload)
+      const ticket = buildReceiptTicket(container.getStore(), {
+        createdAt: new Date().toISOString(),
+        customerName,
+        customerPhone,
+        lines: payload.lines,
+        total,
+        advance: payload.advance,
+        balance: reserved ? Math.max(0, total - payload.advance) : 0,
+        paymentMode,
+        payMethod,
+        note,
+        reserved,
+        discountKind,
+        discountValue: Number(discountValue) || 0,
+      })
+      onClose()
+      const title = editing
+        ? reserved
+          ? "Reserva actualizada"
+          : "Reserva cobrada"
+        : reserved
+          ? "Pedido reservado"
+          : "Venta registrada"
+      const detail = reserved
+        ? `Quedó contra entrega (${method}): el stock de las prendas del catálogo se apartó.`
+        : `Quedó como atendida. Pagó con ${method}.`
+      const wantPrint = await confirmAdminAction({
+        title,
+        text: `${detail} ¿Imprimir la boleta ahora? Si no, pulsa Listo; puedes imprimir después desde Pedidos.`,
+        confirmText: "Imprimir",
+        cancelText: "Listo",
+        icon: "question",
+      })
+      if (!wantPrint) return
       try {
-        await printReceipt(
-          buildReceiptTicket(container.getStore(), {
-            createdAt: new Date().toISOString(),
-            customerName,
-            customerPhone,
-            lines: payload.lines,
-            total,
-            advance: payload.advance,
-            balance: reserved ? Math.max(0, total - payload.advance) : 0,
-            paymentMode,
-            payMethod,
-            note,
-            reserved,
-            discountKind,
-            discountValue: Number(discountValue) || 0,
-          }),
-        )
+        await printReceipt(ticket)
       } catch (error) {
-        const message = error instanceof Error ? error.message : "La venta se guardó, pero no se imprimió."
+        const message = error instanceof Error ? error.message : "No se pudo imprimir la boleta."
         if (!message.toLowerCase().includes("cancel") && !message.toLowerCase().includes("not found")) {
           await showAdminError("No se imprimió la boleta", message)
         }
       }
-      onClose()
-      await showAdminSuccess(
-        editing ? (reserved ? "Reserva actualizada" : "Reserva cobrada") : reserved ? "Pedido reservado" : "Venta registrada",
-        reserved
-          ? `Quedó contra entrega (${method}): el stock de las prendas del catálogo se apartó.`
-          : `Quedó como atendida. Pagó con ${method}.`,
-      )
     } catch {
       setBusy(false)
       await showAdminError("No se pudo guardar", "Revisa la conexión e inténtalo de nuevo.")

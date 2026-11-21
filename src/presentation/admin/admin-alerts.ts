@@ -23,6 +23,7 @@ export async function confirmAdminAction(options: {
   title: string
   text: string
   confirmText: string
+  cancelText?: string
   icon?: "warning" | "question" | "info"
   danger?: boolean
 }) {
@@ -33,7 +34,7 @@ export async function confirmAdminAction(options: {
     showCancelButton: true,
     reverseButtons: true,
     confirmButtonText: options.confirmText,
-    cancelButtonText: "Cancelar",
+    cancelButtonText: options.cancelText ?? "Cancelar",
     customClass: {
       popup: isDarkAdmin() ? "admin-swal admin-swal--dark" : "admin-swal",
       title: "admin-swal__title",
