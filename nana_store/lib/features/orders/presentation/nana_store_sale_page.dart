@@ -250,45 +250,61 @@ class _NanaStoreSalePageState extends State<NanaStoreSalePage> {
                       },
                     ),
         ),
-        SafeArea(
-          top: false,
+        Material(
+          color: Colors.white,
+          elevation: 10,
+          shadowColor: NanaColors.pinkDark.withValues(alpha: 0.12),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(padding, 8, padding, widget.embedded ? 8 : 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : () => _scan(store),
-                    icon: const Icon(Icons.qr_code_scanner_rounded),
-                    label: const Text('Escanear'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                      foregroundColor: NanaColors.pinkDark,
-                      side: const BorderSide(color: NanaColors.pinkDark),
-                      textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
+            padding: EdgeInsets.fromLTRB(padding, 12, padding, widget.embedded ? 12 : 16 + MediaQuery.paddingOf(context).bottom),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final stacked = constraints.maxWidth < 560;
+                final scan = OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _scan(store),
+                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                  label: const Text('Escanear'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    foregroundColor: NanaColors.pinkDark,
+                    side: const BorderSide(color: NanaColors.pinkDark),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w800),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    onPressed: _busy || lines.isEmpty ? null : () => _save(store, lines),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                      backgroundColor: NanaColors.pinkDark,
-                    ),
-                    child: Text(
-                      _busy
-                          ? 'Guardando…'
-                          : _paymentMode == 'contraEntrega'
-                              ? 'Reservar ${formatPen(total)}'
-                              : 'Cobrar ${formatPen(total)}',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
+                );
+                final save = FilledButton(
+                  onPressed: _busy || lines.isEmpty ? null : () => _save(store, lines),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    backgroundColor: NanaColors.pinkDark,
                   ),
-                ),
-              ],
+                  child: Text(
+                    _busy
+                        ? 'Guardando…'
+                        : _paymentMode == 'contraEntrega'
+                            ? 'Reservar ${formatPen(total)}'
+                            : 'Cobrar ${formatPen(total)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                );
+                if (stacked) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      save,
+                      const SizedBox(height: 8),
+                      scan,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: scan),
+                    const SizedBox(width: 10),
+                    Expanded(flex: 2, child: save),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -296,7 +312,7 @@ class _NanaStoreSalePageState extends State<NanaStoreSalePage> {
     );
 
     if (widget.embedded) {
-      return SafeArea(child: content);
+      return SafeArea(bottom: false, child: content);
     }
 
     return Scaffold(

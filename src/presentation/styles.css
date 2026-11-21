@@ -6121,6 +6121,8 @@ legend { font-weight: 800; margin-bottom: 8px; }
 .admin-sale__pick-actions .btn {
   flex: 1;
   margin: 0;
+  min-height: 44px;
+  min-width: 0;
 }
 
 .admin-sale__lines {
@@ -6316,6 +6318,7 @@ legend { font-weight: 800; margin-bottom: 8px; }
   align-items: stretch;
   gap: 10px;
   flex: none;
+  flex-shrink: 0;
   padding-top: 12px;
   border-top: 1px solid var(--admin-line);
 }
@@ -6325,9 +6328,9 @@ legend { font-weight: 800; margin-bottom: 8px; }
 }
 
 .admin-sale__payrow {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
   gap: 12px;
 }
 
@@ -6349,7 +6352,9 @@ legend { font-weight: 800; margin-bottom: 8px; }
 
 .admin-sale__ticket footer .btn {
   margin: 0;
-  min-width: 120px;
+  min-width: 148px;
+  min-height: 48px;
+  white-space: nowrap;
 }
 
 .admin-sale__ticket footer .admin-sale__pay button {
@@ -7334,7 +7339,7 @@ legend { font-weight: 800; margin-bottom: 8px; }
 
   .admin-sale__panel {
     width: 100%;
-    height: 100dvh;
+    height: 100svh;
     max-height: 100dvh;
     border-radius: 0;
     border: 0;
@@ -7461,15 +7466,27 @@ legend { font-weight: 800; margin-bottom: 8px; }
   }
 
   .admin-sale__pay button,
-  .admin-sale__pick-actions .btn,
-  .admin-sale__ticket footer .btn {
-    min-height: 44px;
+  .admin-sale__pick-actions .btn {
+    min-height: 48px;
+  }
+
+  .admin-sale__payrow {
+    grid-template-columns: 1fr;
+    align-items: stretch;
   }
 
   .admin-sale__ticket footer {
     flex: none;
+    flex-shrink: 0;
     background: color-mix(in srgb, var(--admin-soft) 88%, var(--admin-card));
-    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-sale__ticket footer .btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    justify-content: center;
   }
 
   .admin-sale__pick {
@@ -7822,19 +7839,6 @@ legend { font-weight: 800; margin-bottom: 8px; }
 
   .admin-sale__panel h2 {
     font-size: 18px;
-  }
-
-  .admin-sale__ticket footer {
-    flex-wrap: nowrap;
-  }
-
-  .admin-sale__payrow {
-    flex-wrap: wrap;
-  }
-
-  .admin-sale__ticket footer .btn {
-    flex: 1;
-    min-width: 0;
   }
 
   .admin-sale__custom {
