@@ -45,8 +45,8 @@ async function applyOrderStock(catalog: CatalogStock, lines: OrderLine[], direct
 }
 
 async function syncStock(catalog: CatalogStock, previous: StoreOrder | null, next: StoreOrder) {
-  const wasHolding = previous ? orderHoldsStock(previous.status) : false
-  const willHold = orderHoldsStock(next.status)
+  const wasHolding = previous ? orderHoldsStock(previous) : false
+  const willHold = orderHoldsStock(next)
   if (wasHolding && willHold) {
     await applyOrderStock(catalog, previous?.lines ?? [], "restore")
     await applyOrderStock(catalog, next.lines, "consume")
@@ -58,11 +58,12 @@ async function syncStock(catalog: CatalogStock, previous: StoreOrder | null, nex
 
 export async function recordWhatsappOrder(
   orders: OrderRepository,
+  catalog: CatalogStock,
   cart: Cart,
   customer: { name: string; email: string } | null,
 ): Promise<void> {
   if (!cart.lines.length) return
-  await orders.saveOrder({
+  const order: StoreOrder = {
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
     customerName: customer?.name ?? null,
@@ -73,6 +74,7 @@ export async function recordWhatsappOrder(
     channel: "whatsapp",
     paymentMode: "contado",
     advance: 0,
+    stockHeld: true,
     lines: cart.lines.map((line) => ({
       productId: line.productId,
       name: line.name,
@@ -81,7 +83,9 @@ export async function recordWhatsappOrder(
       unitCost: line.unitCost ?? null,
       options: line.options,
     })),
-  })
+  }
+  await orders.saveOrder(order)
+  await syncStock(catalog, null, order)
 }
 
 export type StoreSaleInput = {
@@ -121,6 +125,7 @@ export async function recordStoreSale(
     customerPhone: phone,
     total,
     status: contraEntrega ? "reservado" : "atendido",
+    stockHeld: true,
     note: input.note.trim(),
     channel: "tienda",
     paymentMode: input.paymentMode,
@@ -153,6 +158,7 @@ export async function updateStoreSale(
     customerPhone: phone,
     total,
     status: contraEntrega ? "reservado" : "atendido",
+    stockHeld: true,
     closedAt: contraEntrega ? undefined : (order.closedAt ?? now),
     note: input.note.trim(),
     paymentMode: input.paymentMode,
@@ -176,6 +182,7 @@ export async function updateOrderStatus(
   const next: StoreOrder = {
     ...order,
     status,
+    stockHeld: status === "cancelado" ? false : true,
     closedAt: status === "atendido" ? (order.closedAt ?? new Date().toISOString()) : undefined,
     paymentMode: status === "reservado" ? "contraEntrega" : order.paymentMode,
     advance:
@@ -200,6 +207,7 @@ export async function updateOrderAdvance(
     paymentMode: "contraEntrega",
     advance: Math.min(Math.max(0, advance), order.total),
     status: order.status === "nuevo" ? "reservado" : order.status,
+    stockHeld: true,
   }
   await orders.saveOrder(next)
   await syncStock(catalog, order, next)
@@ -210,7 +218,7 @@ export async function removeStoreOrder(
   catalog: CatalogStock,
   order: StoreOrder,
 ): Promise<void> {
-  if (orderHoldsStock(order.status)) {
+  if (orderHoldsStock(order)) {
     await applyOrderStock(catalog, order.lines, "restore")
   }
   await orders.deleteOrder(order.id)

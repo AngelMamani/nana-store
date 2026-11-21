@@ -110,7 +110,7 @@ export const container = {
   subscribeCustomerOrders: (email: string, listener: (orders: StoreOrder[]) => void) =>
     orders.subscribeCustomerOrders(email, listener),
   recordOrder: (cart: Cart, customer: { name: string; email: string } | null) =>
-    recordWhatsappOrder(orders, cart, customer),
+    recordWhatsappOrder(orders, catalog, cart, customer),
   recordStoreSale: (input: StoreSaleInput) => recordStoreSale(orders, catalog, input),
   updateStoreSale: (order: StoreOrder, input: StoreSaleInput) => updateStoreSale(orders, catalog, order, input),
   updateOrderStatus: (order: StoreOrder, status: StoreOrder["status"], advance?: number) =>

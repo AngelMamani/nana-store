@@ -35,6 +35,7 @@ export type StoreOrder = {
   advance?: number
   discountKind?: DiscountKind | null
   discountValue?: number
+  stockHeld?: boolean
 }
 
 export function orderChannel(order: StoreOrder): OrderChannel {
@@ -190,8 +191,10 @@ export function orderBalance(order: StoreOrder) {
   return Math.max(0, Math.round((order.total - orderAdvance(order)) * 100) / 100)
 }
 
-export function orderHoldsStock(status: OrderStatus) {
-  return status === "reservado" || status === "atendido"
+export function orderHoldsStock(order: StoreOrder) {
+  if (order.status === "cancelado") return false
+  if (order.status === "reservado" || order.status === "atendido") return true
+  return order.status === "nuevo" && order.stockHeld === true
 }
 
 export function orderSoldAt(order: StoreOrder) {
@@ -222,7 +225,7 @@ export function orderStatusLabel(status: OrderStatus, audience: "admin" | "custo
 
 export function reservedUnitsForProduct(orders: StoreOrder[], productId: string) {
   return orders.reduce((sum, order) => {
-    if (order.status !== "reservado") return sum
+    if (!orderHoldsStock(order) || order.status === "atendido") return sum
     return (
       sum +
       order.lines.reduce((lineSum, line) => {
@@ -240,7 +243,7 @@ export function reservedUnitsForVariant(
 ) {
   const key = variantOptionKey(options)
   return orders.reduce((sum, order) => {
-    if (order.status !== "reservado") return sum
+    if (!orderHoldsStock(order) || order.status === "atendido") return sum
     return (
       sum +
       order.lines.reduce((lineSum, line) => {
