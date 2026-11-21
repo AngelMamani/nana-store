@@ -5926,10 +5926,11 @@ legend { font-weight: 800; margin-bottom: 8px; }
 .admin-sale__body {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(300px, 380px);
+  grid-template-rows: minmax(0, 1fr);
   gap: 0;
   min-height: 0;
   flex: 1;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .admin-sale__catalog,
@@ -5943,10 +5944,14 @@ legend { font-weight: 800; margin-bottom: 8px; }
 }
 
 .admin-sale__catalog {
+  height: 100%;
+  max-height: 100%;
   overflow: hidden;
 }
 
 .admin-sale__ticket {
+  height: 100%;
+  max-height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -6332,7 +6337,7 @@ legend { font-weight: 800; margin-bottom: 8px; }
   align-items: stretch;
   gap: 10px;
   flex: none;
-  padding: 12px 0 8px;
+  padding: 12px 0 24px;
   border-top: 1px solid var(--admin-line);
 }
 
