@@ -3565,12 +3565,27 @@ legend { font-weight: 800; margin-bottom: 8px; }
 
 .admin-sku li {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px;
   border-radius: 12px;
   background: var(--admin-soft);
   font-weight: 800;
+}
+
+.admin-sku__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-sku .btn {
+  margin: 0;
+  flex: none;
+  min-height: 36px;
+  padding: 8px 12px;
+  white-space: nowrap;
 }
 
 .admin-sku em {

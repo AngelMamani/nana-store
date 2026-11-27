@@ -9,7 +9,7 @@ const HEIGHT = 240
 const CHUNK = 90
 const CENTER_SHIFT = 18
 
-export type LabelCopy = { code: string; caption: string }
+export type LabelCopy = { code: string; caption: string; price: string }
 
 type P50Characteristic = {
   writeValueWithoutResponse?: (value: BufferSource) => Promise<void>
@@ -23,6 +23,7 @@ type PrinterDevice = {
     connected: boolean
     connect: () => Promise<{ getPrimaryService: (uuid: string) => Promise<{ getCharacteristic: (uuid: string) => Promise<P50Characteristic> }> }>
   }
+  addEventListener?: (type: "gattserverdisconnected", listener: () => void) => void
 }
 
 type BluetoothApi = {
@@ -30,6 +31,7 @@ type BluetoothApi = {
 }
 
 let remembered: PrinterDevice | null = null
+let session: { write: P50Characteristic; credits: ReturnType<typeof listenCredits> } | null = null
 
 function zlibCompress(raw: Uint8Array) {
   // La P50S descarta el dibujo si la ventana zlib no es de 1 KB (CMF 0x28).
@@ -45,30 +47,39 @@ function renderLabel(label: LabelCopy) {
   context.fillStyle = "#ffffff"
   context.fillRect(0, 0, WIDTH, HEIGHT)
   context.fillStyle = "#000000"
-  const margin = 20
+  const edge = 6
   const modules = code128Modules(label.code)
-  const moduleWidth = Math.max(1, Math.floor((WIDTH - margin * 2) / modules.length))
+  const moduleWidth = Math.max(1, Math.floor((WIDTH - edge * 2) / modules.length))
   const barcodeWidth = moduleWidth * modules.length
-  let x = Math.floor((WIDTH - barcodeWidth) / 2) + CENTER_SHIFT
-  if (x < margin) x = margin
-  if (x + barcodeWidth > WIDTH - margin) x = WIDTH - margin - barcodeWidth
+  let x = Math.floor((WIDTH - barcodeWidth) / 2)
+  const room = WIDTH - edge - (x + barcodeWidth)
+  if (room > 0) x += Math.min(CENTER_SHIFT, room)
+  if (x < 0) x = 0
   const center = x + barcodeWidth / 2
-  const barcodeTop = 36
-  const barcodeHeight = 108
+  const barcodeTop = 12
+  const barcodeHeight = 92
   for (const bit of modules) {
     if (bit) context.fillRect(x, barcodeTop, moduleWidth, barcodeHeight)
     x += moduleWidth
   }
   context.textAlign = "center"
-  let codeSize = 22
+  const textWidth = WIDTH - edge * 2
+  let codeSize = 20
   context.font = `bold ${codeSize}px sans-serif`
-  while (codeSize > 14 && context.measureText(label.code).width > WIDTH - margin * 2) {
+  while (codeSize > 11 && context.measureText(label.code).width > textWidth) {
     codeSize -= 1
     context.font = `bold ${codeSize}px sans-serif`
   }
-  context.fillText(label.code, center, 172)
-  context.font = "18px sans-serif"
-  context.fillText(label.caption, center, 198)
+  context.fillText(label.code, center, 136)
+  let captionSize = 16
+  context.font = `${captionSize}px sans-serif`
+  while (captionSize > 12 && context.measureText(label.caption).width > textWidth) {
+    captionSize -= 1
+    context.font = `${captionSize}px sans-serif`
+  }
+  context.fillText(label.caption, center, 160)
+  context.font = "bold 22px sans-serif"
+  context.fillText(label.price, center, 190)
   const pixels = context.getImageData(0, 0, WIDTH, HEIGHT).data
   const bytesPerRow = WIDTH / 8
   const raster = new Uint8Array(bytesPerRow * HEIGHT)
@@ -107,18 +118,17 @@ function concat(parts: Uint8Array[]) {
   return job
 }
 
-function labelJob(bitmap: Uint8Array, index: number) {
-  const parts: Uint8Array[] = []
-  if (index === 0) {
-    parts.push(
-      new Uint8Array([0x1f, 0xb2, 0x00]),
-      new Uint8Array([0x1f, 0x80, 0x01, 0x20]),
-      new Uint8Array([0x1f, 0x70, 0x01, 0x08]),
-    )
-  }
-  parts.push(new Uint8Array([0x1f, 0xc0, 0x01, 0x00]), new Uint8Array([0x1f, 0x11, 0x51]), bitmap)
-  parts.push(new Uint8Array([0x1f, 0xc0, 0x01, 0x01]), new Uint8Array([0x1f, 0x11, 0x50]))
-  return concat(parts)
+function labelJob(bitmap: Uint8Array) {
+  return concat([
+    new Uint8Array([0x1f, 0xb2, 0x00]),
+    new Uint8Array([0x1f, 0x80, 0x01, 0x20]),
+    new Uint8Array([0x1f, 0x70, 0x01, 0x08]),
+    new Uint8Array([0x1f, 0xc0, 0x01, 0x00]),
+    new Uint8Array([0x1f, 0x11, 0x51]),
+    bitmap,
+    new Uint8Array([0x1f, 0xc0, 0x01, 0x01]),
+    new Uint8Array([0x1f, 0x11, 0x50]),
+  ])
 }
 
 async function connectPrinter() {
@@ -137,7 +147,19 @@ async function connectPrinter() {
   const service = await server.getPrimaryService(SERVICE)
   const write = await service.getCharacteristic(WRITE)
   const flow = await service.getCharacteristic(FLOW)
-  return { write, flow }
+  return { device, write, flow }
+}
+
+async function printerSession() {
+  if (session && remembered?.gatt?.connected) return session
+  const { device, write, flow } = await connectPrinter()
+  const credits = listenCredits(flow)
+  await flow.startNotifications().catch(() => undefined)
+  session = { write, credits }
+  device.addEventListener?.("gattserverdisconnected", () => {
+    session = null
+  })
+  return session
 }
 
 function listenCredits(flow: P50Characteristic) {
@@ -192,17 +214,15 @@ async function writeJob(write: P50Characteristic, credits: ReturnType<typeof lis
   }
 }
 
-export async function printP50Labels(labels: LabelCopy[]) {
+export async function printP50Labels(labels: LabelCopy[], onStep?: (index: number) => void) {
   if (!labels.length) throw new Error("No hay etiquetas para imprimir.")
-  const { write, flow } = await connectPrinter()
-  const credits = listenCredits(flow)
-  await credits.start()
   for (let index = 0; index < labels.length; index += 1) {
-    const label = labels[index]
-    const raster = renderLabel(label)
+    onStep?.(index)
+    const { write, credits } = await printerSession()
+    const raster = renderLabel(labels[index])
     const compressed = zlibCompress(raster)
-    await writeJob(write, credits, labelJob(bitmapCommand(compressed), index))
+    await writeJob(write, credits, labelJob(bitmapCommand(compressed)))
     await credits.idle()
-    if (index < labels.length - 1) await new Promise((resolve) => window.setTimeout(resolve, 2000))
+    if (index < labels.length - 1) await new Promise((resolve) => window.setTimeout(resolve, 3000))
   }
 }

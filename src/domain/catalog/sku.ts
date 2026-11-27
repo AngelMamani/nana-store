@@ -17,6 +17,8 @@ function token(value: string, max: number) {
   return clean.slice(0, max)
 }
 
+const MAX_BARCODE = 28
+
 export function categoryToken(name: string) {
   const key = fold(name)
   const baby = key.includes("bebe")
@@ -26,7 +28,22 @@ export function categoryToken(name: string) {
   if (baby && boy) return "BEBENINO"
   if (girl) return "NINA"
   if (boy) return "NINO"
-  return token(name, 10) || "GEN"
+  return token(name, 16) || "GEN"
+}
+
+function fitSku(category: string, name: string, sizes: string[], colors: string[]) {
+  let nameToken = token(name, 14)
+  let sizeCap = 6
+  let colorCap = 8
+  const longest = () => {
+    const sizeLen = sizes.length ? Math.max(...sizes.map((item) => (token(item, sizeCap) || "T").length)) : 0
+    const colorLen = colors.length ? Math.max(...colors.map((item) => (token(item, colorCap) || "C").length)) : 0
+    return category.length + 1 + nameToken.length + (sizeLen ? sizeLen + 1 : 0) + (colorLen ? colorLen + 1 : 0)
+  }
+  while (longest() > MAX_BARCODE && nameToken.length > 4) nameToken = nameToken.slice(0, -1)
+  while (longest() > MAX_BARCODE && colorCap > 3) colorCap -= 1
+  while (longest() > MAX_BARCODE && sizeCap > 1) sizeCap -= 1
+  return { nameToken, sizeCap, colorCap }
 }
 
 export function collectTakenCodes(products: Product[], exceptId?: string) {
@@ -58,14 +75,18 @@ export function buildProductSkus(input: {
   const colorList = colors.length ? colors : [null]
 
   for (let attempt = 1; attempt <= 30; attempt += 1) {
-    const product = attempt === 1 ? name : `${name}${attempt}`
-    const model = `${category}-${product}`
+    const fitted = fitSku(category, name, sizes, colors)
+    const suffix = attempt === 1 ? "" : String(attempt)
+    const nameToken = suffix
+      ? `${fitted.nameToken.slice(0, Math.max(3, fitted.nameToken.length - suffix.length))}${suffix}`
+      : fitted.nameToken
+    const model = `${category}-${nameToken}`
     const labels: SkuLabel[] = []
     for (const color of colorList) {
       for (const size of sizeList) {
         const parts = [model]
-        if (size) parts.push(token(size, 6) || "T")
-        if (color) parts.push(token(color, 8) || "C")
+        if (size) parts.push(token(size, fitted.sizeCap) || "T")
+        if (color) parts.push(token(color, fitted.colorCap) || "C")
         const options = [
           ...(color ? [{ name: "Color", title: color }] : []),
           ...(size ? [{ name: "Tamaño", title: size }] : []),

@@ -79,7 +79,8 @@ export function AdminProductFormPage() {
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(0)
   const [videoProgress, setVideoProgress] = useState<number | null>(null)
-  const [printing, setPrinting] = useState(false)
+  const [printing, setPrinting] = useState<string | null>(null)
+  const [printStep, setPrintStep] = useState("")
   const [gallery, setGallery] = useState<string[]>(() => uniqueGallery(existing))
   const [video, setVideo] = useState<string | null>(() => existing?.video ?? null)
   const cameraInput = useRef<HTMLInputElement>(null)
@@ -220,6 +221,35 @@ export function AdminProductFormPage() {
     }
   }
 
+  function labelPrice() {
+    const promo = form.promotionalPrice === "" ? null : Number(form.promotionalPrice)
+    const amount = promo !== null && Number.isFinite(promo) && promo > 0 ? promo : Number(form.price)
+    return Number.isFinite(amount) ? formatPen(amount) : ""
+  }
+
+  function printLabels(labels: { code: string; caption: string }[], key: string) {
+    const copies = labels.map((label) => ({ ...label, price: labelPrice() }))
+    setPrinting(key)
+    setPrintStep(labels.length > 1 ? `1 de ${labels.length}` : "")
+    void printP50Labels(copies, (index) => setPrintStep(`${index + 1} de ${copies.length}`))
+      .then(() =>
+        showAdminSuccess(
+          labels.length > 1 ? "Etiquetas enviadas" : "Etiqueta enviada",
+          "La P50S está imprimiendo. Guarda el producto para que la caja reconozca estos códigos.",
+        ),
+      )
+      .catch((error: unknown) =>
+        showAdminError(
+          "No se imprimió",
+          error instanceof Error ? error.message : "Enciende la P50S y acércala al celular.",
+        ),
+      )
+      .finally(() => {
+        setPrinting(null)
+        setPrintStep("")
+      })
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     const price = Number(form.price)
@@ -321,8 +351,18 @@ export function AdminProductFormPage() {
               <ul className="admin-sku">
                 {skus.labels.map((label) => (
                   <li key={label.code}>
-                    <span>{label.code}</span>
-                    <em>{label.caption}</em>
+                    <span className="admin-sku__copy">
+                      <strong>{label.code}</strong>
+                      <em>{label.caption}</em>
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn--outline"
+                      disabled={printing !== null}
+                      onClick={() => printLabels([{ code: label.code, caption: label.caption }], label.code)}
+                    >
+                      {printing === label.code ? "Imprimiendo…" : "Imprimir"}
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -332,27 +372,16 @@ export function AdminProductFormPage() {
             <button
               type="button"
               className="btn btn--outline"
-              disabled={printing || !skus}
+              disabled={printing !== null || !skus}
               onClick={() => {
                 if (!skus) return
-                setPrinting(true)
-                void printP50Labels(skus.labels.map((label) => ({ code: label.code, caption: label.caption })))
-                  .then(() =>
-                    showAdminSuccess(
-                      "Etiquetas enviadas",
-                      "La P50S está imprimiendo. Guarda el producto para que la caja reconozca estos códigos.",
-                    ),
-                  )
-                  .catch((error: unknown) =>
-                    showAdminError(
-                      "No se imprimió",
-                      error instanceof Error ? error.message : "Enciende la P50S y acércala al celular.",
-                    ),
-                  )
-                  .finally(() => setPrinting(false))
+                printLabels(
+                  skus.labels.map((label) => ({ code: label.code, caption: label.caption })),
+                  "all",
+                )
               }}
             >
-              {printing ? "Imprimiendo…" : "Imprimir etiquetas"}
+              {printing === "all" ? `Imprimiendo ${printStep}` : "Imprimir todas"}
             </button>
           </div>
           <label>

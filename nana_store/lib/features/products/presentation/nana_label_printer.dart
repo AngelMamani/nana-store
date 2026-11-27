@@ -69,7 +69,9 @@ Uint8List _raster(NanaSkuLabel label) {
   final modules = _modules(label.code);
   final moduleWidth = ((_width - 24) / modules.length).floor().clamp(1, 4);
   final barcodeWidth = moduleWidth * modules.length;
-  var x = ((_width - barcodeWidth) / 2).floor() + _centerShift;
+  var x = ((_width - barcodeWidth) / 2).floor();
+  final room = _width - 6 - (x + barcodeWidth);
+  if (room > 0) x += _centerShift < room ? _centerShift : room;
   if (x < 0) x = 0;
   if (x + barcodeWidth > _width) x = _width - barcodeWidth;
   const top = 28;
