@@ -93,6 +93,7 @@ export function rebuildVariations(
         image: matched?.image ?? null,
         stock: defaultStock !== null && Number.isFinite(defaultStock) ? defaultStock : (matched?.stock ?? null),
         code: matched?.code ?? null,
+        printCode: matched?.printCode ?? null,
         options,
       })
       index += 1

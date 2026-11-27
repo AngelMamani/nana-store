@@ -307,7 +307,9 @@ class NanaAdminStore extends ChangeNotifier {
     final codes = <String>{};
     for (final variant in product.previousVariants) {
       final code = variant['code']?.toString().trim().toLowerCase() ?? '';
+      final printed = variant['printCode']?.toString().trim().toLowerCase() ?? '';
       if (code.isNotEmpty) codes.add(code);
+      if (printed.isNotEmpty) codes.add(printed);
     }
     return codes;
   }
@@ -400,6 +402,19 @@ class NanaAdminStore extends ChangeNotifier {
               final key = variantOptionKey(mapped);
               for (final label in skus.labels) {
                 if (label.key == key) return label.code;
+              }
+              return null;
+            }(),
+            'printCode': () {
+              final options = variant['options'];
+              final mapped = <Map<String, String>>[
+                if (options is List)
+                  for (final option in options)
+                    if (option is Map) {'name': '${option['name']}', 'title': '${option['title']}'},
+              ];
+              final key = variantOptionKey(mapped);
+              for (final label in skus.labels) {
+                if (label.key == key) return label.printCode;
               }
               return null;
             }(),

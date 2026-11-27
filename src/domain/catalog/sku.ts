@@ -5,6 +5,7 @@ import { variantOptionKey } from "./variants.ts"
 export type SkuLabel = {
   key: string
   code: string
+  printCode: string
   caption: string
   size: string | null
   color: string | null
@@ -31,6 +32,21 @@ export function categoryToken(name: string) {
   return token(name, 16) || "GEN"
 }
 
+function printMark(category: string) {
+  if (category === "BEBENINA") return "BNA"
+  if (category === "BEBENINO") return "BNO"
+  if (category === "NINA") return "NNA"
+  if (category === "NINO") return "NNO"
+  return category.slice(0, 3) || "GEN"
+}
+
+function printCodeFor(category: string, nameToken: string, size: string | null, color: string | null) {
+  const parts = [printMark(category), nameToken.slice(0, 4)]
+  if (size) parts.push(token(size, 4) || "T")
+  if (color) parts.push(token(color, 3) || "C")
+  return parts.join("-")
+}
+
 function fitSku(category: string, name: string, sizes: string[], colors: string[]) {
   let nameToken = token(name, 14)
   let sizeCap = 6
@@ -53,6 +69,7 @@ export function collectTakenCodes(products: Product[], exceptId?: string) {
     if (product.code) taken.add(fold(product.code))
     for (const variant of product.variants) {
       if (variant.code) taken.add(fold(variant.code))
+      if (variant.printCode) taken.add(fold(variant.printCode))
     }
   }
   return taken
@@ -95,13 +112,14 @@ export function buildProductSkus(input: {
         labels.push({
           key: variantOptionKey(options),
           code: parts.join("-"),
+          printCode: printCodeFor(category, nameToken, size, color),
           caption,
           size,
           color,
         })
       }
     }
-    const codes = [model, ...labels.map((label) => label.code)]
+    const codes = [model, ...labels.flatMap((label) => [label.code, label.printCode])]
     const unique = new Set(codes.map((code) => fold(code)))
     if (unique.size !== codes.length) continue
     if (codes.some((code) => input.taken.has(fold(code)))) continue
@@ -114,7 +132,7 @@ export function findCatalogSku(products: Product[], code: string): { product: Pr
   const needle = fold(code.trim())
   if (!needle) return null
   for (const product of products) {
-    const variant = product.variants.find((item) => fold(item.code ?? "") === needle)
+    const variant = product.variants.find((item) => fold(item.code ?? "") === needle || fold(item.printCode ?? "") === needle)
     if (variant) return { product, variant }
     if (fold(product.code ?? "") === needle) return { product, variant: null }
   }

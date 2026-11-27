@@ -1,8 +1,9 @@
 class NanaSkuLabel {
-  const NanaSkuLabel({required this.key, required this.code, required this.caption});
+  const NanaSkuLabel({required this.key, required this.code, required this.printCode, required this.caption});
 
   final String key;
   final String code;
+  final String printCode;
   final String caption;
 }
 
@@ -41,6 +42,21 @@ String categoryToken(String name) {
   if (boy) return 'NINO';
   final token = _token(name, 16);
   return token.isEmpty ? 'GEN' : token;
+}
+
+String _printMark(String category) {
+  switch (category) {
+    case 'BEBENINA':
+      return 'BNA';
+    case 'BEBENINO':
+      return 'BNO';
+    case 'NINA':
+      return 'NNA';
+    case 'NINO':
+      return 'NNO';
+    default:
+      return category.length < 3 ? category : category.substring(0, 3);
+  }
 }
 
 String _optionKey(List<Map<String, String>> options) {
@@ -94,14 +110,22 @@ NanaSkuSet? buildProductSkus({
           if (color != null) {'name': 'Color', 'title': color},
           if (size != null) {'name': 'Tamaño', 'title': size},
         ];
+        final shortName = nameToken.length < 4 ? nameToken : nameToken.substring(0, 4);
+        final short = [
+          _printMark(category),
+          shortName,
+          if (size != null) (_token(size, 4).isEmpty ? 'T' : _token(size, 4)),
+          if (color != null) (_token(color, 3).isEmpty ? 'C' : _token(color, 3)),
+        ].join('-');
         labels.add(NanaSkuLabel(
           key: _optionKey(options),
           code: parts.join('-'),
+          printCode: short,
           caption: [size, color].whereType<String>().join(' · '),
         ));
       }
     }
-    final codes = [model, ...labels.map((label) => label.code)];
+    final codes = [model, ...labels.expand((label) => [label.code, label.printCode])];
     final unique = codes.map((code) => code.toLowerCase()).toSet();
     if (unique.length != codes.length) continue;
     if (codes.any((code) => taken.contains(code.toLowerCase()))) continue;

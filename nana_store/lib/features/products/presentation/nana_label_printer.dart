@@ -65,7 +65,7 @@ List<int> _modules(String value) {
 Uint8List _raster(NanaSkuLabel label) {
   final canvas = img.Image(width: _width, height: _height);
   img.fill(canvas, color: img.ColorRgb8(255, 255, 255));
-  final modules = _modules(label.code);
+  final modules = _modules(label.printCode);
   final moduleWidth = ((_width - 24) / modules.length).floor().clamp(1, 4);
   final barcodeWidth = moduleWidth * modules.length;
   var x = ((_width - barcodeWidth) / 2).floor();
@@ -81,7 +81,7 @@ Uint8List _raster(NanaSkuLabel label) {
     x += moduleWidth;
   }
   final textX = ((_width - barcodeWidth) / 2).floor();
-  img.drawString(canvas, label.code, font: img.arial24, x: textX, y: 156, color: black);
+  img.drawString(canvas, label.printCode, font: img.arial24, x: textX, y: 156, color: black);
   img.drawString(canvas, label.caption, font: img.arial24, x: textX, y: 186, color: black);
   final bytesPerRow = _width ~/ 8;
   final raster = Uint8List(bytesPerRow * _height);

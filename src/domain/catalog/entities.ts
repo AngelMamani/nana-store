@@ -54,6 +54,7 @@ export type ProductVariant = {
   image: string | null
   stock: number | null
   code?: string | null
+  printCode?: string | null
   options: VariantOption[]
 }
 

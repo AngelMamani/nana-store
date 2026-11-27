@@ -306,6 +306,7 @@ export function AdminProductFormPage() {
             (promotionalPrice !== null && Number.isFinite(promotionalPrice) ? promotionalPrice : null),
           stock: amount !== null && Number.isFinite(amount) ? amount : null,
           code: sku?.code ?? null,
+          printCode: sku?.printCode ?? null,
         }
       }),
     }
@@ -354,12 +355,13 @@ export function AdminProductFormPage() {
                     <span className="admin-sku__copy">
                       <strong>{label.code}</strong>
                       <em>{label.caption}</em>
+                      <em>Etiqueta {label.printCode}</em>
                     </span>
                     <button
                       type="button"
                       className="btn btn--outline"
                       disabled={printing !== null}
-                      onClick={() => printLabels([{ code: label.code, caption: label.caption }], label.code)}
+                      onClick={() => printLabels([{ code: label.printCode, caption: label.caption }], label.code)}
                     >
                       {printing === label.code ? "Imprimiendo…" : "Imprimir"}
                     </button>
@@ -376,7 +378,7 @@ export function AdminProductFormPage() {
               onClick={() => {
                 if (!skus) return
                 printLabels(
-                  skus.labels.map((label) => ({ code: label.code, caption: label.caption })),
+                  skus.labels.map((label) => ({ code: label.printCode, caption: label.caption })),
                   "all",
                 )
               }}

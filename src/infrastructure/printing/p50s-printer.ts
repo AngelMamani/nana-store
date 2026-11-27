@@ -69,7 +69,7 @@ function renderLabel(label: LabelCopy) {
   const barcodeHeight = 78
   const priceSize = 20
   const block = barcodeHeight + 14 + codeSize + 8 + captionSize + 12 + priceSize
-  const origin = Math.round((HEIGHT - block) / 2)
+  const origin = Math.min(HEIGHT - block - 8, Math.max(72, Math.round((HEIGHT - block) / 2) + 28))
   let x = barcodeX
   for (const bit of modules) {
     if (bit) context.fillRect(x, origin, moduleWidth, barcodeHeight)

@@ -18,7 +18,7 @@ export function findProductByCode(products: Product[], code: string, exceptId?: 
     products.find((product) => {
       if (product.id === exceptId) return false
       if (fold(product.code ?? "") === needle) return true
-      return product.variants.some((variant) => fold(variant.code ?? "") === needle)
+      return product.variants.some((variant) => fold(variant.code ?? "") === needle || fold(variant.printCode ?? "") === needle)
     }) ?? null
   )
 }
@@ -31,7 +31,7 @@ export function searchProducts(products: Product[], query: string): Product[] {
       product.name,
       product.description ?? "",
       product.code ?? "",
-      ...product.variants.map((variant) => variant.code ?? ""),
+      ...product.variants.flatMap((variant) => [variant.code ?? "", variant.printCode ?? ""]),
       ...product.variations.flatMap((variation) => [
         variation.name,
         ...variation.options.map((option) => option.title),
