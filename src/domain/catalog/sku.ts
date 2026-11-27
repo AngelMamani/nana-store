@@ -1,5 +1,5 @@
 import type { Product, ProductVariant } from "./entities.ts"
-import { fold } from "./search.ts"
+import { codeKey, fold } from "./search.ts"
 import { variantOptionKey } from "./variants.ts"
 
 export type SkuLabel = {
@@ -129,12 +129,12 @@ export function buildProductSkus(input: {
 }
 
 export function findCatalogSku(products: Product[], code: string): { product: Product; variant: ProductVariant | null } | null {
-  const needle = fold(code.trim())
-  if (!needle) return null
+  const needle = codeKey(code)
+  if (needle.length < 4) return null
   for (const product of products) {
-    const variant = product.variants.find((item) => fold(item.code ?? "") === needle || fold(item.printCode ?? "") === needle)
+    const variant = product.variants.find((item) => codeKey(item.code ?? "") === needle || codeKey(item.printCode ?? "") === needle)
     if (variant) return { product, variant }
-    if (fold(product.code ?? "") === needle) return { product, variant: null }
+    if (codeKey(product.code ?? "") === needle) return { product, variant: null }
   }
   return null
 }

@@ -125,11 +125,14 @@ export function AdminStoreSaleForm({
     }
   }, [])
 
+  const scanned = useMemo(() => findCatalogSku(products, search), [products, search])
+
   const matches = useMemo(() => {
+    if (scanned) return [scanned.product]
     const found = searchProducts(products, search)
     const inCategory = categoryId === "all" ? found : found.filter((product) => product.categoryId === categoryId)
     return inCategory.slice(0, 80)
-  }, [products, search, categoryId])
+  }, [products, search, categoryId, scanned])
 
   const saleDiscounts = {
     lines,
@@ -195,6 +198,21 @@ export function AdminStoreSaleForm({
       const chosen = Object.fromEntries(variant.options.map((option) => [option.name, option.title]))
       if (isPurchasable(product, chosen)) {
         addProduct(product, chosen)
+        return
+      }
+      setPicking(product)
+      setSelection(chosen)
+      return
+    }
+    startAdd(product)
+  }
+
+  function addMatched(product: Product) {
+    if (scanned?.product.id === product.id && scanned.variant) {
+      const chosen = Object.fromEntries(scanned.variant.options.map((option) => [option.name, option.title]))
+      if (isPurchasable(product, chosen)) {
+        addProduct(product, chosen)
+        setSearch("")
         return
       }
       setPicking(product)
@@ -360,6 +378,11 @@ export function AdminStoreSaleForm({
                 ref={searchRef}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || !scanned) return
+                  event.preventDefault()
+                  addMatched(scanned.product)
+                }}
                 placeholder="Código, nombre o talla"
                 autoComplete="off"
               />
@@ -447,11 +470,17 @@ export function AdminStoreSaleForm({
                         type="button"
                         className={`admin-sale__card ${out ? "is-out" : ""} ${picking?.id === product.id ? "is-active" : ""}`}
                         disabled={out}
-                        onClick={() => startAdd(product)}
+                        onClick={() => addMatched(product)}
                       >
                         {product.image ? <img src={product.image} alt="" /> : <span className="admin-sale__tile-ph" />}
                         <span className="admin-sale__card-body">
-                          {product.code ? <em>{product.code}</em> : null}
+                          {scanned?.product.id === product.id && scanned.variant ? (
+                            <em>
+                              {scanned.variant.printCode ?? scanned.variant.code} · {scanned.variant.options.map((option) => option.title).join(" ")}
+                            </em>
+                          ) : product.code ? (
+                            <em>{product.code}</em>
+                          ) : null}
                           <strong>{product.name}</strong>
                           <span className="admin-sale__card-meta">
                             <b>{formatPen(selectedUnitPrice(product, defaultSelection(product)))}</b>

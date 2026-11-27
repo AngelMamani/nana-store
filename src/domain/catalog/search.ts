@@ -11,14 +11,18 @@ export function fold(value: string): string {
     .replace(/\p{M}/gu, "")
 }
 
+export function codeKey(value: string) {
+  return fold(value).replace(/[^a-z0-9]+/g, "")
+}
+
 export function findProductByCode(products: Product[], code: string, exceptId?: string): Product | null {
-  const needle = fold(code.trim())
+  const needle = codeKey(code)
   if (!needle) return null
   return (
     products.find((product) => {
       if (product.id === exceptId) return false
-      if (fold(product.code ?? "") === needle) return true
-      return product.variants.some((variant) => fold(variant.code ?? "") === needle || fold(variant.printCode ?? "") === needle)
+      if (codeKey(product.code ?? "") === needle) return true
+      return product.variants.some((variant) => codeKey(variant.code ?? "") === needle || codeKey(variant.printCode ?? "") === needle)
     }) ?? null
   )
 }
