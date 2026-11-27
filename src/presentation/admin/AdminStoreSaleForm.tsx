@@ -8,7 +8,7 @@ import {
   selectedUnitPrice,
   selectionComplete,
 } from "../../domain/catalog/pricing.ts"
-import { searchProducts } from "../../domain/catalog/search.ts"
+import { findProductByCode, searchProducts } from "../../domain/catalog/search.ts"
 import { productStock } from "../../domain/catalog/stock.ts"
 import type { Product } from "../../domain/catalog/entities.ts"
 import {
@@ -34,6 +34,7 @@ import { container } from "../../infrastructure/composition/container.ts"
 import { printReceipt } from "../../infrastructure/ordering/thermal-printer.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
 import { confirmAdminAction, showAdminError } from "./admin-alerts.ts"
+import { AdminBarcodeScan } from "./AdminBarcodeScan.tsx"
 
 type DraftLine = OrderLine & { key: string }
 
@@ -115,6 +116,7 @@ export function AdminStoreSaleForm({
   const [discountValue, setDiscountValue] = useState(order?.discountValue ? String(order.discountValue) : "")
   const [busy, setBusy] = useState(false)
   const [pane, setPane] = useState<"catalog" | "ticket">(order ? "ticket" : "catalog")
+  const [scanOpen, setScanOpen] = useState(false)
 
   useEffect(() => {
     if (window.matchMedia("(min-width: 1024px)").matches) {
@@ -169,6 +171,25 @@ export function AdminStoreSaleForm({
     if (!window.matchMedia("(min-width: 1024px)").matches) {
       setPane("catalog")
     }
+  }
+
+  function applyScannedCode(raw: string) {
+    const code = raw.trim()
+    setScanOpen(false)
+    if (!code) return
+    setCategoryId("all")
+    setSearch(code)
+    setPane("catalog")
+    const product = findProductByCode(products, code)
+    if (!product) {
+      void showAdminError("Código sin prenda", `“${code}” no está en el catálogo.`)
+      return
+    }
+    if (productStock(product) === 0) {
+      void showAdminError("Sin stock", `${product.name} no tiene unidades.`)
+      return
+    }
+    startAdd(product)
   }
 
   function startAdd(product: Product) {
@@ -330,6 +351,9 @@ export function AdminStoreSaleForm({
                 placeholder="Código, nombre o talla"
                 autoComplete="off"
               />
+              <button type="button" className="btn btn--outline" onClick={() => setScanOpen(true)}>
+                Escanear
+              </button>
             </label>
 
             <div className="admin-sale__cats admin-orders-channels" role="group" aria-label="Categoría">
@@ -680,6 +704,7 @@ export function AdminStoreSaleForm({
           </aside>
         </div>
       </section>
+      {scanOpen ? <AdminBarcodeScan onClose={() => setScanOpen(false)} onDetect={applyScannedCode} /> : null}
     </div>
   )
 }

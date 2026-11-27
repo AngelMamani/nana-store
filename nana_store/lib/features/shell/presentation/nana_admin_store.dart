@@ -3,6 +3,12 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+class NanaDuplicateCode implements Exception {
+  const NanaDuplicateCode(this.productName);
+
+  final String productName;
+}
+
 class NanaCategory {
   const NanaCategory({required this.id, required this.name, this.slug = '', this.order = 0});
 
@@ -282,6 +288,17 @@ class NanaAdminStore extends ChangeNotifier {
     return null;
   }
 
+  NanaProduct? productWithCode(String? code, {String? exceptId}) {
+    final needle = (code ?? '').trim().toLowerCase();
+    if (needle.isEmpty) return null;
+    for (final product in products) {
+      if (exceptId != null && product.id == exceptId) continue;
+      final own = (product.code ?? '').trim().toLowerCase();
+      if (own.isNotEmpty && own == needle) return product;
+    }
+    return null;
+  }
+
   NanaCategory? categoryById(String? id) {
     if (id == null) return null;
     for (final category in categories) {
@@ -308,6 +325,10 @@ class NanaAdminStore extends ChangeNotifier {
     bool pin = false,
   }) async {
     final productId = existing?.id ?? id ?? 'prd_${DateTime.now().millisecondsSinceEpoch}';
+    final duplicate = productWithCode(code, exceptId: productId);
+    if (duplicate != null) {
+      throw NanaDuplicateCode(duplicate.name);
+    }
     final siblings = products.where((item) => item.categoryId == categoryId);
     final nextRank = existing?.rank ??
         (siblings.isEmpty ? -1 : siblings.map((item) => item.rank).reduce((left, right) => left < right ? left : right) - 1);

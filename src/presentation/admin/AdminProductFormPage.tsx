@@ -9,6 +9,7 @@ import {
   profitMarginPercent,
   recommendedSalePrice,
 } from "../../domain/catalog/profit.ts"
+import { findProductByCode } from "../../domain/catalog/search.ts"
 import { extractColors, extractSizes, rebuildVariations, variantOptionKey } from "../../domain/catalog/variants.ts"
 import { container } from "../../infrastructure/composition/container.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
@@ -221,6 +222,11 @@ export function AdminProductFormPage() {
     }
     if (!namedColors.length && !namedSizes.length) {
       await showAdminError("Faltan variantes", "Agrega al menos un color o una talla en la tabla.")
+      return
+    }
+    const duplicate = findProductByCode(container.listProducts(), form.code, existing?.id)
+    if (duplicate) {
+      await showAdminError("Código repetido", `“${form.code.trim()}” ya está en ${duplicate.name}. Cada prenda lleva un código distinto.`)
       return
     }
     const promotionalPrice = form.promotionalPrice === "" ? null : Number(form.promotionalPrice)
@@ -637,8 +643,16 @@ export function AdminProductFormPage() {
         <AdminBarcodeScan
           onClose={() => setScanOpen(false)}
           onDetect={(code) => {
-            patch({ code })
             setScanOpen(false)
+            const duplicate = findProductByCode(container.listProducts(), code, existing?.id)
+            if (duplicate) {
+              void showAdminError(
+                "Código repetido",
+                `“${code.trim()}” ya está en ${duplicate.name}. Escanea otro código.`,
+              )
+              return
+            }
+            patch({ code })
           }}
         />
       ) : null}

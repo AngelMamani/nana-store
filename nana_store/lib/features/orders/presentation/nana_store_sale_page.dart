@@ -342,6 +342,10 @@ class _NanaStoreSalePageState extends State<NanaStoreSalePage> {
       MaterialPageRoute(builder: (_) => const NanaBarcodeScanPage()),
     );
     if (!mounted || code == null || code.trim().isEmpty) return;
+    setState(() {
+      _query.text = code.trim();
+      _categoryId = 'all';
+    });
     final product = store.productByCode(code);
     if (product != null) {
       await _showProduct(store, product, scannedCode: code);

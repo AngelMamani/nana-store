@@ -365,10 +365,18 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
   }
 
   Future<void> _scanCode() async {
+    final store = NanaAdminStoreScope.of(context);
     final code = await Navigator.of(context).push<String>(
       MaterialPageRoute(builder: (_) => const NanaBarcodeScanPage()),
     );
     if (code == null || !mounted) return;
+    final duplicate = store.productWithCode(code, exceptId: widget.product?.id);
+    if (duplicate != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('“${code.trim()}” ya está en ${duplicate.name}. Escanea otro código.')),
+      );
+      return;
+    }
     setState(() => _code.text = code);
   }
 
@@ -398,6 +406,13 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_namedColors.isEmpty && _namedSizes.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Agrega al menos un color o una talla.')));
+      return;
+    }
+    final duplicate = store.productWithCode(_code.text, exceptId: widget.product?.id);
+    if (duplicate != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('“${_code.text.trim()}” ya está en ${duplicate.name}. Cada prenda lleva un código distinto.')),
+      );
       return;
     }
     setState(() => _busy = true);
@@ -439,6 +454,11 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
+    } on NanaDuplicateCode catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Ese código ya está en ${error.productName}.')),
+      );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo guardar el producto.')));

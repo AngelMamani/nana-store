@@ -4981,8 +4981,17 @@ legend { font-weight: 800; margin-bottom: 8px; }
   background: transparent;
   color: var(--admin-ink);
   padding: 12px 0;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
+  width: auto;
   outline: none;
+}
+
+.admin-products-search .btn {
+  flex: none;
+  margin: 0;
+  min-height: 36px;
+  padding: 6px 12px;
 }
 
 .admin-products-views {

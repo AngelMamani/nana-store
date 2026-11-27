@@ -11,6 +11,14 @@ export function fold(value: string): string {
     .replace(/\p{M}/gu, "")
 }
 
+export function findProductByCode(products: Product[], code: string, exceptId?: string): Product | null {
+  const needle = fold(code.trim())
+  if (!needle) return null
+  return (
+    products.find((product) => product.id !== exceptId && fold(product.code ?? "") === needle) ?? null
+  )
+}
+
 export function searchProducts(products: Product[], query: string): Product[] {
   const term = fold(query.trim())
   if (!term) return products
