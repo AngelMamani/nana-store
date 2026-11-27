@@ -7,7 +7,6 @@ const FLOW = "0000ff03-0000-1000-8000-00805f9b34fb"
 const WIDTH = 384
 const HEIGHT = 240
 const CHUNK = 90
-const CENTER_SHIFT = 18
 
 export type LabelCopy = { code: string; caption: string; price: string }
 
@@ -47,39 +46,43 @@ function renderLabel(label: LabelCopy) {
   context.fillStyle = "#ffffff"
   context.fillRect(0, 0, WIDTH, HEIGHT)
   context.fillStyle = "#000000"
-  const edge = 6
+  const edge = 16
   const modules = code128Modules(label.code)
   const moduleWidth = Math.max(1, Math.floor((WIDTH - edge * 2) / modules.length))
   const barcodeWidth = moduleWidth * modules.length
-  let x = Math.floor((WIDTH - barcodeWidth) / 2)
-  const room = WIDTH - edge - (x + barcodeWidth)
-  if (room > 0) x += Math.min(CENTER_SHIFT, room)
-  if (x < 0) x = 0
-  const center = x + barcodeWidth / 2
-  const barcodeTop = 12
-  const barcodeHeight = 92
-  for (const bit of modules) {
-    if (bit) context.fillRect(x, barcodeTop, moduleWidth, barcodeHeight)
-    x += moduleWidth
-  }
+  const barcodeX = Math.max(0, Math.floor((WIDTH - barcodeWidth) / 2))
+  const center = WIDTH / 2
   context.textAlign = "center"
   const textWidth = WIDTH - edge * 2
-  let codeSize = 20
+  let codeSize = 18
   context.font = `bold ${codeSize}px sans-serif`
-  while (codeSize > 11 && context.measureText(label.code).width > textWidth) {
+  while (codeSize > 12 && context.measureText(label.code).width > textWidth) {
     codeSize -= 1
     context.font = `bold ${codeSize}px sans-serif`
   }
-  context.fillText(label.code, center, 136)
-  let captionSize = 16
+  let captionSize = 15
   context.font = `${captionSize}px sans-serif`
   while (captionSize > 12 && context.measureText(label.caption).width > textWidth) {
     captionSize -= 1
     context.font = `${captionSize}px sans-serif`
   }
-  context.fillText(label.caption, center, 160)
-  context.font = "bold 22px sans-serif"
-  context.fillText(label.price, center, 190)
+  const barcodeHeight = 78
+  const priceSize = 20
+  const block = barcodeHeight + 14 + codeSize + 8 + captionSize + 12 + priceSize
+  const origin = Math.round((HEIGHT - block) / 2)
+  let x = barcodeX
+  for (const bit of modules) {
+    if (bit) context.fillRect(x, origin, moduleWidth, barcodeHeight)
+    x += moduleWidth
+  }
+  const codeY = origin + barcodeHeight + 10 + codeSize
+  context.font = `bold ${codeSize}px sans-serif`
+  context.fillText(label.code, center, codeY)
+  const captionY = codeY + 6 + captionSize
+  context.font = `${captionSize}px sans-serif`
+  context.fillText(label.caption, center, captionY)
+  context.font = `bold ${priceSize}px sans-serif`
+  context.fillText(label.price, center, captionY + 10 + priceSize)
   const pixels = context.getImageData(0, 0, WIDTH, HEIGHT).data
   const bytesPerRow = WIDTH / 8
   const raster = new Uint8Array(bytesPerRow * HEIGHT)

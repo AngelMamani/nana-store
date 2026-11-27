@@ -13,7 +13,6 @@ const _write = 'ff02';
 const _flow = 'ff03';
 const _width = 384;
 const _height = 240;
-const _centerShift = 18;
 
 const _patterns = [
   '212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '132212', '221213',
@@ -70,12 +69,10 @@ Uint8List _raster(NanaSkuLabel label) {
   final moduleWidth = ((_width - 24) / modules.length).floor().clamp(1, 4);
   final barcodeWidth = moduleWidth * modules.length;
   var x = ((_width - barcodeWidth) / 2).floor();
-  final room = _width - 6 - (x + barcodeWidth);
-  if (room > 0) x += _centerShift < room ? _centerShift : room;
   if (x < 0) x = 0;
   if (x + barcodeWidth > _width) x = _width - barcodeWidth;
-  const top = 28;
-  const barHeight = 120;
+  const top = 48;
+  const barHeight = 88;
   final black = img.ColorRgb8(0, 0, 0);
   for (final bit in modules) {
     if (bit == 1) {
@@ -83,9 +80,9 @@ Uint8List _raster(NanaSkuLabel label) {
     }
     x += moduleWidth;
   }
-  final textX = ((_width - barcodeWidth) / 2).floor() + _centerShift;
-  img.drawString(canvas, label.code, font: img.arial24, x: textX, y: 162, color: black);
-  img.drawString(canvas, label.caption, font: img.arial24, x: textX, y: 196, color: black);
+  final textX = ((_width - barcodeWidth) / 2).floor();
+  img.drawString(canvas, label.code, font: img.arial24, x: textX, y: 156, color: black);
+  img.drawString(canvas, label.caption, font: img.arial24, x: textX, y: 186, color: black);
   final bytesPerRow = _width ~/ 8;
   final raster = Uint8List(bytesPerRow * _height);
   for (var y = 0; y < _height; y += 1) {
