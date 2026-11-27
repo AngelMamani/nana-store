@@ -1,0 +1,94 @@
+class NanaSkuLabel {
+  const NanaSkuLabel({required this.key, required this.code, required this.caption});
+
+  final String key;
+  final String code;
+  final String caption;
+}
+
+class NanaSkuSet {
+  const NanaSkuSet({required this.model, required this.labels});
+
+  final String model;
+  final List<NanaSkuLabel> labels;
+}
+
+String _fold(String value) {
+  const from = 'áéíóúüñÁÉÍÓÚÜÑ';
+  const to = 'aeiouunAEIOUUN';
+  final buffer = StringBuffer();
+  for (final char in value.toLowerCase().split('')) {
+    final index = from.indexOf(char);
+    buffer.write(index >= 0 ? to[index] : char);
+  }
+  return buffer.toString();
+}
+
+String _token(String value, int max) {
+  final clean = _fold(value).toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+  if (clean.length <= max) return clean;
+  return clean.substring(0, max);
+}
+
+String categoryToken(String name) {
+  final key = _fold(name);
+  final baby = key.contains('bebe');
+  final girl = key.contains('nina');
+  final boy = key.contains('nino');
+  if (baby && girl) return 'BEBENINA';
+  if (baby && boy) return 'BEBENINO';
+  if (girl) return 'NINA';
+  if (boy) return 'NINO';
+  final token = _token(name, 10);
+  return token.isEmpty ? 'GEN' : token;
+}
+
+String _optionKey(List<Map<String, String>> options) {
+  final copy = [...options]..sort((left, right) => left['name']!.compareTo(right['name']!));
+  return copy.map((option) => '${option['name']}:${option['title']}').join('|');
+}
+
+NanaSkuSet? buildProductSkus({
+  required String categoryName,
+  required String productName,
+  required List<String> sizes,
+  required List<String> colors,
+  required Set<String> taken,
+}) {
+  final name = _token(productName, 14);
+  if (name.isEmpty) return null;
+  final cleanSizes = [...{for (final item in sizes.map((value) => value.trim())) if (item.isNotEmpty) item}];
+  final cleanColors = [...{for (final item in colors.map((value) => value.trim())) if (item.isNotEmpty) item}];
+  if (cleanSizes.isEmpty && cleanColors.isEmpty) return null;
+  final category = categoryToken(categoryName);
+  final sizeList = cleanSizes.isEmpty ? <String?>[null] : cleanSizes.cast<String?>();
+  final colorList = cleanColors.isEmpty ? <String?>[null] : cleanColors.cast<String?>();
+
+  for (var attempt = 1; attempt <= 30; attempt += 1) {
+    final product = attempt == 1 ? name : '$name$attempt';
+    final model = '$category-$product';
+    final labels = <NanaSkuLabel>[];
+    for (final color in colorList) {
+      for (final size in sizeList) {
+        final parts = [model];
+        if (size != null) parts.add(_token(size, 6).isEmpty ? 'T' : _token(size, 6));
+        if (color != null) parts.add(_token(color, 8).isEmpty ? 'C' : _token(color, 8));
+        final options = <Map<String, String>>[
+          if (color != null) {'name': 'Color', 'title': color},
+          if (size != null) {'name': 'Tamaño', 'title': size},
+        ];
+        labels.add(NanaSkuLabel(
+          key: _optionKey(options),
+          code: parts.join('-'),
+          caption: [size, color].whereType<String>().join(' · '),
+        ));
+      }
+    }
+    final codes = [model, ...labels.map((label) => label.code)];
+    final unique = codes.map((code) => code.toLowerCase()).toSet();
+    if (unique.length != codes.length) continue;
+    if (codes.any((code) => taken.contains(code.toLowerCase()))) continue;
+    return NanaSkuSet(model: model, labels: labels);
+  }
+  return null;
+}

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../products/domain/nana_sku.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -283,6 +285,7 @@ class NanaAdminStore extends ChangeNotifier {
     for (final product in products) {
       final own = (product.code ?? '').trim().toLowerCase();
       if (own.isNotEmpty && own == needle) return product;
+      if (_variantCodes(product).contains(needle)) return product;
       if (product.id.toLowerCase() == needle) return product;
     }
     return null;
@@ -295,8 +298,29 @@ class NanaAdminStore extends ChangeNotifier {
       if (exceptId != null && product.id == exceptId) continue;
       final own = (product.code ?? '').trim().toLowerCase();
       if (own.isNotEmpty && own == needle) return product;
+      if (_variantCodes(product).contains(needle)) return product;
     }
     return null;
+  }
+
+  Set<String> _variantCodes(NanaProduct product) {
+    final codes = <String>{};
+    for (final variant in product.previousVariants) {
+      final code = variant['code']?.toString().trim().toLowerCase() ?? '';
+      if (code.isNotEmpty) codes.add(code);
+    }
+    return codes;
+  }
+
+  Set<String> takenCodes({String? exceptId}) {
+    final taken = <String>{};
+    for (final product in products) {
+      if (exceptId != null && product.id == exceptId) continue;
+      final own = (product.code ?? '').trim().toLowerCase();
+      if (own.isNotEmpty) taken.add(own);
+      taken.addAll(_variantCodes(product));
+    }
+    return taken;
   }
 
   NanaCategory? categoryById(String? id) {
@@ -316,7 +340,6 @@ class NanaAdminStore extends ChangeNotifier {
     required List<String> colors,
     required List<String> sizes,
     required Map<String, String> stocks,
-    String? code,
     String? description,
     String? categoryId,
     String? video,
@@ -325,9 +348,15 @@ class NanaAdminStore extends ChangeNotifier {
     bool pin = false,
   }) async {
     final productId = existing?.id ?? id ?? 'prd_${DateTime.now().millisecondsSinceEpoch}';
-    final duplicate = productWithCode(code, exceptId: productId);
-    if (duplicate != null) {
-      throw NanaDuplicateCode(duplicate.name);
+    final skus = buildProductSkus(
+      categoryName: categoryById(categoryId)?.name ?? '',
+      productName: name,
+      sizes: sizes,
+      colors: colors,
+      taken: takenCodes(exceptId: productId),
+    );
+    if (skus == null) {
+      throw NanaDuplicateCode('otra prenda con el mismo nombre');
     }
     final siblings = products.where((item) => item.categoryId == categoryId);
     final nextRank = existing?.rank ??
@@ -345,7 +374,7 @@ class NanaAdminStore extends ChangeNotifier {
       'id': productId,
       'name': name.trim(),
       'description': (description ?? '').trim().isEmpty ? null : description!.trim(),
-      'code': (code ?? '').trim().isEmpty ? null : code!.trim(),
+      'code': skus.model,
       'categoryId': (categoryId ?? '').isEmpty ? null : categoryId,
       'image': gallery.isEmpty ? null : gallery.first,
       'gallery': gallery,
@@ -357,7 +386,25 @@ class NanaAdminStore extends ChangeNotifier {
       'rank': nextRank,
       'createdAt': existing?.createdAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
       'variations': built.variations,
-      'variants': built.variants,
+      'variants': [
+        for (final variant in built.variants)
+          {
+            ...variant,
+            'code': () {
+              final options = variant['options'];
+              final mapped = <Map<String, String>>[
+                if (options is List)
+                  for (final option in options)
+                    if (option is Map) {'name': '${option['name']}', 'title': '${option['title']}'},
+              ];
+              final key = variantOptionKey(mapped);
+              for (final label in skus.labels) {
+                if (label.key == key) return label.code;
+              }
+              return null;
+            }(),
+          },
+      ],
     });
   }
 

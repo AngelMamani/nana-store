@@ -35,9 +35,9 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>NaNa Admin usa la ubicación para encontrar la impresora Bluetooth.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>NaNa Admin usa Bluetooth para imprimir boletas en la POS58.</string>
+	<string>NaNa Admin usa Bluetooth para imprimir boletas y etiquetas.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>NaNa Admin usa Bluetooth para imprimir boletas en la POS58.</string>
+	<string>NaNa Admin usa Bluetooth para imprimir boletas y etiquetas.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

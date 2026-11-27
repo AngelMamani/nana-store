@@ -8,7 +8,8 @@ import {
   selectedUnitPrice,
   selectionComplete,
 } from "../../domain/catalog/pricing.ts"
-import { findProductByCode, searchProducts } from "../../domain/catalog/search.ts"
+import { searchProducts } from "../../domain/catalog/search.ts"
+import { findCatalogSku } from "../../domain/catalog/sku.ts"
 import { productStock } from "../../domain/catalog/stock.ts"
 import type { Product } from "../../domain/catalog/entities.ts"
 import {
@@ -180,13 +181,24 @@ export function AdminStoreSaleForm({
     setCategoryId("all")
     setSearch(code)
     setPane("catalog")
-    const product = findProductByCode(products, code)
-    if (!product) {
-      void showAdminError("Código sin prenda", `“${code}” no está en el catálogo.`)
+    const found = findCatalogSku(products, code)
+    if (!found) {
+      void showAdminError("Código sin prenda", `“${code}” no está en el catálogo. Guarda el producto después de imprimir la etiqueta.`)
       return
     }
-    if (productStock(product) === 0) {
-      void showAdminError("Sin stock", `${product.name} no tiene unidades.`)
+    const { product, variant } = found
+    if (variant?.stock === 0 || productStock(product) === 0) {
+      void showAdminError("Sin stock", `${product.name}${variant ? ` · ${variant.options.map((option) => option.title).join(" ")}` : ""} no tiene unidades.`)
+      return
+    }
+    if (variant) {
+      const chosen = Object.fromEntries(variant.options.map((option) => [option.name, option.title]))
+      if (isPurchasable(product, chosen)) {
+        addProduct(product, chosen)
+        return
+      }
+      setPicking(product)
+      setSelection(chosen)
       return
     }
     startAdd(product)

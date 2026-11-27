@@ -92,6 +92,7 @@ export function rebuildVariations(
         promotionalPrice: matched?.promotionalPrice ?? promotionalPrice,
         image: matched?.image ?? null,
         stock: defaultStock !== null && Number.isFinite(defaultStock) ? defaultStock : (matched?.stock ?? null),
+        code: matched?.code ?? null,
         options,
       })
       index += 1

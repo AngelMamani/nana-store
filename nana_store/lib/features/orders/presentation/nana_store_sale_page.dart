@@ -367,7 +367,7 @@ class _NanaStoreSalePageState extends State<NanaStoreSalePage> {
       MaterialPageRoute<void>(
         builder: (_) => NanaAdminStoreScope(
           store: store,
-          child: NanaProductFormPage(initialCode: code.trim()),
+          child: const NanaProductFormPage(),
         ),
       ),
     );

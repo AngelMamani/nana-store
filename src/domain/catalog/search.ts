@@ -15,7 +15,11 @@ export function findProductByCode(products: Product[], code: string, exceptId?: 
   const needle = fold(code.trim())
   if (!needle) return null
   return (
-    products.find((product) => product.id !== exceptId && fold(product.code ?? "") === needle) ?? null
+    products.find((product) => {
+      if (product.id === exceptId) return false
+      if (fold(product.code ?? "") === needle) return true
+      return product.variants.some((variant) => fold(variant.code ?? "") === needle)
+    }) ?? null
   )
 }
 
@@ -27,6 +31,7 @@ export function searchProducts(products: Product[], query: string): Product[] {
       product.name,
       product.description ?? "",
       product.code ?? "",
+      ...product.variants.map((variant) => variant.code ?? ""),
       ...product.variations.flatMap((variation) => [
         variation.name,
         ...variation.options.map((option) => option.title),

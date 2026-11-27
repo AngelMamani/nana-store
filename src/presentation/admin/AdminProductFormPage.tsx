@@ -9,18 +9,17 @@ import {
   profitMarginPercent,
   recommendedSalePrice,
 } from "../../domain/catalog/profit.ts"
-import { findProductByCode } from "../../domain/catalog/search.ts"
+import { buildProductSkus, collectTakenCodes } from "../../domain/catalog/sku.ts"
 import { extractColors, extractSizes, rebuildVariations, variantOptionKey } from "../../domain/catalog/variants.ts"
 import { container } from "../../infrastructure/composition/container.ts"
+import { printP50Labels } from "../../infrastructure/printing/p50s-printer.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
-import { AdminBarcodeScan } from "./AdminBarcodeScan.tsx"
 import { showAdminError, showAdminSuccess } from "./admin-alerts.ts"
 
 const MAX_VIDEO_MB = 80
 
 type FormState = {
   name: string
-  code: string
   description: string
   categoryId: string
   cost: string
@@ -35,7 +34,6 @@ function toForm(product: Product | null): FormState {
     const first = container.listCategories()[0]
     return {
       name: "",
-      code: "",
       description: "",
       categoryId: first?.id ?? "",
       cost: "",
@@ -47,7 +45,6 @@ function toForm(product: Product | null): FormState {
   }
   return {
     name: product.name,
-    code: product.code ?? "",
     description: product.description ?? "",
     categoryId: product.categoryId ?? "",
     cost: product.cost === null || product.cost === undefined ? "" : String(product.cost),
@@ -82,7 +79,7 @@ export function AdminProductFormPage() {
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(0)
   const [videoProgress, setVideoProgress] = useState<number | null>(null)
-  const [scanOpen, setScanOpen] = useState(false)
+  const [printing, setPrinting] = useState(false)
   const [gallery, setGallery] = useState<string[]>(() => uniqueGallery(existing))
   const [video, setVideo] = useState<string | null>(() => existing?.video ?? null)
   const cameraInput = useRef<HTMLInputElement>(null)
@@ -98,6 +95,16 @@ export function AdminProductFormPage() {
   const id = existing?.id ?? crypto.randomUUID()
   const namedSizes = sizes.map((item) => item.trim()).filter(Boolean)
   const namedColors = colors.map((item) => item.trim()).filter(Boolean)
+  const skus = useMemo(() => {
+    const categoryName = categories.find((item) => item.id === form.categoryId)?.name ?? ""
+    return buildProductSkus({
+      categoryName,
+      productName: form.name,
+      sizes: namedSizes,
+      colors: namedColors,
+      taken: collectTakenCodes(container.listProducts(), existing?.id),
+    })
+  }, [categories, colors, existing?.id, form.categoryId, form.name, namedColors, namedSizes])
 
   const preview = useMemo(() => {
     const price = Number(form.price) || 0
@@ -224,9 +231,8 @@ export function AdminProductFormPage() {
       await showAdminError("Faltan variantes", "Agrega al menos un color o una talla en la tabla.")
       return
     }
-    const duplicate = findProductByCode(container.listProducts(), form.code, existing?.id)
-    if (duplicate) {
-      await showAdminError("Código repetido", `“${form.code.trim()}” ya está en ${duplicate.name}. Cada prenda lleva un código distinto.`)
+    if (!skus) {
+      await showAdminError("Sin código", "Escribe el nombre y al menos un color o una talla para armar las etiquetas.")
       return
     }
     const promotionalPrice = form.promotionalPrice === "" ? null : Number(form.promotionalPrice)
@@ -235,7 +241,7 @@ export function AdminProductFormPage() {
       id,
       name: form.name.trim(),
       description: form.description.trim() || null,
-      code: form.code.trim() || null,
+      code: skus.model,
       categoryId: form.categoryId || null,
       image: gallery[0] ?? null,
       gallery,
@@ -256,6 +262,7 @@ export function AdminProductFormPage() {
       createdAt: existing?.createdAt ?? new Date().toISOString(),
       variations: preview.variations,
       variants: preview.variants.map((variant) => {
+        const sku = skus.labels.find((label) => label.key === variantOptionKey(variant.options))
         const raw = stockValue(
           variant.options.find((item) => item.name === "Color")?.title ?? null,
           variant.options.find((item) => item.name === "Tamaño")?.title ?? null,
@@ -268,6 +275,7 @@ export function AdminProductFormPage() {
             variant.promotionalPrice ??
             (promotionalPrice !== null && Number.isFinite(promotionalPrice) ? promotionalPrice : null),
           stock: amount !== null && Number.isFinite(amount) ? amount : null,
+          code: sku?.code ?? null,
         }
       }),
     }
@@ -307,20 +315,46 @@ export function AdminProductFormPage() {
           <input value={form.name} onChange={(event) => patch({ name: event.target.value })} required />
         </label>
         <div className="admin-form__row">
-          <label>
-            Código
-            <div className="admin-form__code">
-              <input
-                value={form.code}
-                onChange={(event) => patch({ code: event.target.value })}
-                placeholder="Escanear o escribir"
-                autoComplete="off"
-              />
-              <button type="button" className="btn btn--outline" onClick={() => setScanOpen(true)}>
-                Escanear
-              </button>
-            </div>
-          </label>
+          <div>
+            <span>Etiquetas</span>
+            {skus ? (
+              <ul className="admin-sku">
+                {skus.labels.map((label) => (
+                  <li key={label.code}>
+                    <span>{label.code}</span>
+                    <em>{label.caption}</em>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Escribe el nombre y un color o una talla. El código se arma solo: categoría, prenda, talla y color.</p>
+            )}
+            <button
+              type="button"
+              className="btn btn--outline"
+              disabled={printing || !skus}
+              onClick={() => {
+                if (!skus) return
+                setPrinting(true)
+                void printP50Labels(skus.labels.map((label) => ({ code: label.code, caption: label.caption })))
+                  .then(() =>
+                    showAdminSuccess(
+                      "Etiquetas enviadas",
+                      "La P50S está imprimiendo. Guarda el producto para que la caja reconozca estos códigos.",
+                    ),
+                  )
+                  .catch((error: unknown) =>
+                    showAdminError(
+                      "No se imprimió",
+                      error instanceof Error ? error.message : "Enciende la P50S y acércala al celular.",
+                    ),
+                  )
+                  .finally(() => setPrinting(false))
+              }}
+            >
+              {printing ? "Imprimiendo…" : "Imprimir etiquetas"}
+            </button>
+          </div>
           <label>
             Categoría
             <select value={form.categoryId} onChange={(event) => patch({ categoryId: event.target.value })}>
@@ -639,23 +673,6 @@ export function AdminProductFormPage() {
           {saving ? "Guardando…" : "Guardar producto"}
         </button>
       </form>
-      {scanOpen ? (
-        <AdminBarcodeScan
-          onClose={() => setScanOpen(false)}
-          onDetect={(code) => {
-            setScanOpen(false)
-            const duplicate = findProductByCode(container.listProducts(), code, existing?.id)
-            if (duplicate) {
-              void showAdminError(
-                "Código repetido",
-                `“${code.trim()}” ya está en ${duplicate.name}. Escanea otro código.`,
-              )
-              return
-            }
-            patch({ code })
-          }}
-        />
-      ) : null}
     </div>
   )
 }

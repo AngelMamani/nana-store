@@ -3555,6 +3555,30 @@ legend { font-weight: 800; margin-bottom: 8px; }
   white-space: nowrap;
 }
 
+.admin-sku {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-sku li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--admin-soft);
+  font-weight: 800;
+}
+
+.admin-sku em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--admin-muted);
+}
+
 .admin-scan {
   position: fixed;
   inset: 0;

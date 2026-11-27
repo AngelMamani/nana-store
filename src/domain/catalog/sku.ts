@@ -1,0 +1,101 @@
+import type { Product, ProductVariant } from "./entities.ts"
+import { fold } from "./search.ts"
+import { variantOptionKey } from "./variants.ts"
+
+export type SkuLabel = {
+  key: string
+  code: string
+  caption: string
+  size: string | null
+  color: string | null
+}
+
+function token(value: string, max: number) {
+  const clean = fold(value)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "")
+  return clean.slice(0, max)
+}
+
+export function categoryToken(name: string) {
+  const key = fold(name)
+  const baby = key.includes("bebe")
+  const girl = key.includes("nina")
+  const boy = key.includes("nino")
+  if (baby && girl) return "BEBENINA"
+  if (baby && boy) return "BEBENINO"
+  if (girl) return "NINA"
+  if (boy) return "NINO"
+  return token(name, 10) || "GEN"
+}
+
+export function collectTakenCodes(products: Product[], exceptId?: string) {
+  const taken = new Set<string>()
+  for (const product of products) {
+    if (product.id === exceptId) continue
+    if (product.code) taken.add(fold(product.code))
+    for (const variant of product.variants) {
+      if (variant.code) taken.add(fold(variant.code))
+    }
+  }
+  return taken
+}
+
+export function buildProductSkus(input: {
+  categoryName: string
+  productName: string
+  sizes: string[]
+  colors: string[]
+  taken: Set<string>
+}): { model: string; labels: SkuLabel[] } | null {
+  const name = token(input.productName, 14)
+  if (!name) return null
+  const sizes = [...new Set(input.sizes.map((item) => item.trim()).filter(Boolean))]
+  const colors = [...new Set(input.colors.map((item) => item.trim()).filter(Boolean))]
+  if (!sizes.length && !colors.length) return null
+  const category = categoryToken(input.categoryName)
+  const sizeList = sizes.length ? sizes : [null]
+  const colorList = colors.length ? colors : [null]
+
+  for (let attempt = 1; attempt <= 30; attempt += 1) {
+    const product = attempt === 1 ? name : `${name}${attempt}`
+    const model = `${category}-${product}`
+    const labels: SkuLabel[] = []
+    for (const color of colorList) {
+      for (const size of sizeList) {
+        const parts = [model]
+        if (size) parts.push(token(size, 6) || "T")
+        if (color) parts.push(token(color, 8) || "C")
+        const options = [
+          ...(color ? [{ name: "Color", title: color }] : []),
+          ...(size ? [{ name: "Tamaño", title: size }] : []),
+        ]
+        const caption = [size, color].filter(Boolean).join(" · ")
+        labels.push({
+          key: variantOptionKey(options),
+          code: parts.join("-"),
+          caption,
+          size,
+          color,
+        })
+      }
+    }
+    const codes = [model, ...labels.map((label) => label.code)]
+    const unique = new Set(codes.map((code) => fold(code)))
+    if (unique.size !== codes.length) continue
+    if (codes.some((code) => input.taken.has(fold(code)))) continue
+    return { model, labels }
+  }
+  return null
+}
+
+export function findCatalogSku(products: Product[], code: string): { product: Product; variant: ProductVariant | null } | null {
+  const needle = fold(code.trim())
+  if (!needle) return null
+  for (const product of products) {
+    const variant = product.variants.find((item) => fold(item.code ?? "") === needle)
+    if (variant) return { product, variant }
+    if (fold(product.code ?? "") === needle) return { product, variant: null }
+  }
+  return null
+}

@@ -53,6 +53,7 @@ export type ProductVariant = {
   promotionalPrice: number | null
   image: string | null
   stock: number | null
+  code?: string | null
   options: VariantOption[]
 }
 

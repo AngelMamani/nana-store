@@ -6,13 +6,13 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/constants/nana_colors.dart';
 import '../../shell/presentation/nana_admin_store.dart';
-import 'nana_barcode_scan_page.dart';
+import '../domain/nana_sku.dart';
+import 'nana_label_printer.dart';
 
 class NanaProductFormPage extends StatefulWidget {
-  const NanaProductFormPage({super.key, this.product, this.initialCode});
+  const NanaProductFormPage({super.key, this.product});
 
   final NanaProduct? product;
-  final String? initialCode;
 
   @override
   State<NanaProductFormPage> createState() => _NanaProductFormPageState();
@@ -22,7 +22,6 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _picker = ImagePicker();
   late final TextEditingController _name;
-  late final TextEditingController _code;
   late final TextEditingController _description;
   late final TextEditingController _price;
   late final TextEditingController _promo;
@@ -45,7 +44,6 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
     final product = widget.product;
     _productId = product?.id ?? 'prd_${DateTime.now().millisecondsSinceEpoch}';
     _name = TextEditingController(text: product?.name ?? '');
-    _code = TextEditingController(text: product?.code ?? widget.initialCode ?? '');
     _description = TextEditingController(text: product?.description ?? '');
     _price = TextEditingController(text: product == null ? '' : product.price.toStringAsFixed(2));
     _promo = TextEditingController(text: product?.promotionalPrice?.toStringAsFixed(2) ?? '');
@@ -81,7 +79,6 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
   @override
   void dispose() {
     _name.dispose();
-    _code.dispose();
     _description.dispose();
     _price.dispose();
     _promo.dispose();
@@ -144,27 +141,31 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
               ),
             ),
             const SizedBox(height: 16),
-            _field(_name, 'Nombre', requiredField: true),
+            _field(_name, 'Nombre', requiredField: true, onChanged: (_) => setState(() {})),
             const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _field(_code, 'Código')),
-                const SizedBox(width: 8),
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: FilledButton.tonal(
-                    onPressed: _busy ? null : _scanCode,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: NanaColors.soft,
-                      foregroundColor: NanaColors.pinkDark,
-                      minimumSize: const Size(112, 52),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    child: const Text('Escanear'),
-                  ),
-                ),
-              ],
+            _SkuList(
+              skus: buildProductSkus(
+                categoryName: store.categoryById(_categoryId)?.name ?? '',
+                productName: _name.text,
+                sizes: _namedSizes,
+                colors: _namedColors,
+                taken: store.takenCodes(exceptId: widget.product?.id),
+              ),
+              busy: _busy,
+              onPrint: (labels) async {
+                final messenger = ScaffoldMessenger.of(context);
+                setState(() => _busy = true);
+                try {
+                  await printNanaLabels(labels);
+                  messenger.showSnackBar(
+                    const SnackBar(content: Text('Etiquetas enviadas a la P50S. Guarda el producto para que la caja las reconozca.')),
+                  );
+                } catch (error) {
+                  messenger.showSnackBar(SnackBar(content: Text('$error'.replaceFirst('Exception: ', ''))));
+                } finally {
+                  if (mounted) setState(() => _busy = false);
+                }
+              },
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
@@ -364,22 +365,6 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
     );
   }
 
-  Future<void> _scanCode() async {
-    final store = NanaAdminStoreScope.of(context);
-    final code = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => const NanaBarcodeScanPage()),
-    );
-    if (code == null || !mounted) return;
-    final duplicate = store.productWithCode(code, exceptId: widget.product?.id);
-    if (duplicate != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('“${code.trim()}” ya está en ${duplicate.name}. Escanea otro código.')),
-      );
-      return;
-    }
-    setState(() => _code.text = code);
-  }
-
   Future<void> _pickShot(ImageSource source) async {
     final file = await _picker.pickImage(source: source, imageQuality: 82);
     if (file == null) return;
@@ -408,13 +393,6 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Agrega al menos un color o una talla.')));
       return;
     }
-    final duplicate = store.productWithCode(_code.text, exceptId: widget.product?.id);
-    if (duplicate != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('“${_code.text.trim()}” ya está en ${duplicate.name}. Cada prenda lleva un código distinto.')),
-      );
-      return;
-    }
     setState(() => _busy = true);
     try {
       final gallery = <String>[];
@@ -439,7 +417,6 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
         existing: widget.product,
         id: _productId,
         name: _name.text,
-        code: _code.text,
         description: _description.text,
         categoryId: _categoryId,
         gallery: gallery,
@@ -465,6 +442,50 @@ class _NanaProductFormPageState extends State<NanaProductFormPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+}
+
+class _SkuList extends StatelessWidget {
+  const _SkuList({required this.skus, required this.busy, required this.onPrint});
+
+  final NanaSkuSet? skus;
+  final bool busy;
+  final Future<void> Function(List<NanaSkuLabel> labels) onPrint;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = skus?.labels ?? const <NanaSkuLabel>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('Etiquetas', style: TextStyle(fontWeight: FontWeight.w800, color: NanaColors.ink)),
+        const SizedBox(height: 6),
+        if (labels.isEmpty)
+          const Text(
+            'Escribe el nombre y un color o una talla. El código se arma solo: categoría, prenda, talla y color.',
+            style: TextStyle(fontWeight: FontWeight.w600, color: NanaColors.muted),
+          )
+        else
+          for (final label in labels)
+            Container(
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+              child: Row(
+                children: [
+                  Expanded(child: Text(label.code, style: const TextStyle(fontWeight: FontWeight.w800))),
+                  Text(label.caption, style: const TextStyle(fontWeight: FontWeight.w700, color: NanaColors.muted)),
+                ],
+              ),
+            ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: busy || labels.isEmpty ? null : () => onPrint(labels),
+          icon: const Icon(Icons.print_rounded),
+          label: Text(busy ? 'Imprimiendo…' : 'Imprimir etiquetas'),
+        ),
+      ],
+    );
   }
 }
 
