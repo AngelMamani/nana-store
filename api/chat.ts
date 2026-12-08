@@ -1,4 +1,6 @@
+/// <reference types="node" />
 import type { IncomingMessage, ServerResponse } from "node:http"
+import process from "node:process"
 
 export type ChatTurn = {
   role: "user" | "model"
@@ -82,12 +84,19 @@ function buildSystemInstruction(input: {
     .join("\n")
 }
 
+type GeminiCallResult = {
+  ok: boolean
+  reply: string
+  status: number
+  message: string
+}
+
 async function callGemini(params: {
   apiKey: string
   model: string
   systemInstruction: string
   messages: ChatTurn[]
-}): Promise<{ ok: true; reply: string } | { ok: false; status: number; message: string }> {
+}): Promise<GeminiCallResult> {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent`
 
   const contents = params.messages.map((turn) => ({
@@ -123,6 +132,7 @@ async function callGemini(params: {
   if (!response.ok) {
     return {
       ok: false,
+      reply: "",
       status: response.status,
       message: data.error?.message || `Gemini HTTP ${response.status}`,
     }
@@ -137,12 +147,13 @@ async function callGemini(params: {
   if (!reply) {
     return {
       ok: false,
+      reply: "",
       status: 502,
       message: "Gemini devolvió una respuesta vacía.",
     }
   }
 
-  return { ok: true, reply }
+  return { ok: true, reply, status: 200, message: "" }
 }
 
 export async function handleChatRequest(
