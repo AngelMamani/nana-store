@@ -271,24 +271,26 @@ export function AdminAnalyticsPage() {
               <i className="is-views" /> Productos vistos
             </span>
           </header>
-          <div className="admin-analytics__chart">
-            {chartDays.map((day) => {
-              const visitorHeight = Math.round((day.uniqueVisitors / maxChartValue) * 100)
-              const viewHeight = Math.round((day.productViews / maxChartValue) * 100)
-              return (
-                <div key={day.date} className="admin-analytics__bar-col" title={`${day.date}: ${day.uniqueVisitors} visitantes, ${day.productViews} vistas de producto`}>
-                  <div className="admin-analytics__bars">
-                    <div className="admin-analytics__bar is-visitors" style={{ height: `${Math.max(4, visitorHeight)}%` }}>
-                      {day.uniqueVisitors > 0 ? <span>{day.uniqueVisitors}</span> : null}
+          <div className="admin-analytics__chart-wrap">
+            <div className="admin-analytics__chart">
+              {chartDays.map((day) => {
+                const visitorHeight = Math.round((day.uniqueVisitors / maxChartValue) * 100)
+                const viewHeight = Math.round((day.productViews / maxChartValue) * 100)
+                return (
+                  <div key={day.date} className="admin-analytics__bar-col" title={`${day.date}: ${day.uniqueVisitors} visitantes, ${day.productViews} vistas de producto`}>
+                    <div className="admin-analytics__bars">
+                      <div className="admin-analytics__bar is-visitors" style={{ height: `${Math.max(4, visitorHeight)}%` }}>
+                        {day.uniqueVisitors > 0 ? <span>{day.uniqueVisitors}</span> : null}
+                      </div>
+                      <div className="admin-analytics__bar is-views" style={{ height: `${Math.max(4, viewHeight)}%` }}>
+                        {day.productViews > 0 ? <span>{day.productViews}</span> : null}
+                      </div>
                     </div>
-                    <div className="admin-analytics__bar is-views" style={{ height: `${Math.max(4, viewHeight)}%` }}>
-                      {day.productViews > 0 ? <span>{day.productViews}</span> : null}
-                    </div>
+                    <small>{shortDateLabel(day.date)}</small>
                   </div>
-                  <small>{shortDateLabel(day.date)}</small>
-                </div>
-              )
-            })}
+                )
+              })}
+            </div>
           </div>
         </section>
 
@@ -390,8 +392,10 @@ export function AdminAnalyticsPage() {
                   const categoryName = item.categoryId ? categoryMap.get(item.categoryId) : null
                   return (
                     <tr key={item.productId}>
-                      <td className="is-rank">{index + 1}</td>
-                      <td>
+                      <td className="is-rank" data-label="#">
+                        #{index + 1}
+                      </td>
+                      <td className="is-product-cell">
                         <Link to={`/admin/productos/${item.productId}`} className="admin-analytics__prod">
                           {item.image ? (
                             <img src={item.image} alt="" />
@@ -407,11 +411,19 @@ export function AdminAnalyticsPage() {
                           </div>
                         </Link>
                       </td>
-                      <td>{item.views}</td>
-                      <td>{item.cartAdds}</td>
-                      <td>{item.whatsappClicks}</td>
-                      <td>{item.chatClicks}</td>
-                      <td>
+                      <td className="is-metric" data-label="Vistas">
+                        {item.views}
+                      </td>
+                      <td className="is-metric" data-label="Carrito">
+                        {item.cartAdds}
+                      </td>
+                      <td className="is-metric" data-label="WhatsApp">
+                        {item.whatsappClicks}
+                      </td>
+                      <td className="is-metric" data-label="Botcito">
+                        {item.chatClicks}
+                      </td>
+                      <td className="is-metric is-total-cell" data-label="Total">
                         <strong className="admin-analytics__total-pill">{item.total}</strong>
                       </td>
                     </tr>

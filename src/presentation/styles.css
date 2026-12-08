@@ -7735,6 +7735,10 @@ legend { font-weight: 800; margin-bottom: 8px; }
   }
 
   .admin-home-stat:last-child {
+    grid-column: auto;
+  }
+
+  .admin-analytics .admin-home-stat:last-child {
     grid-column: 1 / -1;
   }
 
@@ -9052,6 +9056,26 @@ html.nana-flutter .admin-home-app {
   gap: 18px;
 }
 
+.admin-analytics .admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.admin-analytics .admin-head h1 {
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.15;
+  color: var(--admin-ink, var(--ink));
+}
+
+.admin-analytics .admin-head__sub {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--admin-muted, var(--muted));
+}
+
 .admin-analytics__head-actions {
   display: flex;
   flex-wrap: wrap;
@@ -9126,11 +9150,18 @@ html.nana-flutter .admin-home-app {
   background: #8b5cf6;
 }
 
+.admin-analytics__chart-wrap {
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
 .admin-analytics__chart {
   height: 210px;
+  min-width: 100%;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(28px, 1fr);
+  grid-auto-columns: minmax(34px, 1fr);
   gap: 10px;
   align-items: end;
   padding-top: 22px;
@@ -9372,8 +9403,204 @@ html.nana-flutter .admin-home-app {
   color: #f4f2f7;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .admin-analytics__split {
     grid-template-columns: 1fr;
+  }
+
+  .admin-analytics .admin-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-analytics__products-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-analytics__filters {
+    width: 100%;
+  }
+
+  .admin-analytics__filters input {
+    flex: 1 1 200px;
+  }
+}
+
+@media (max-width: 920px) {
+  .admin-analytics .admin-home-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-analytics .admin-home-stat:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .admin-analytics {
+    gap: 14px;
+  }
+
+  .admin-analytics__head-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-analytics__head-actions .share-pill-btn {
+    width: 100%;
+  }
+
+  .admin-analytics__periods {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .admin-analytics__periods button {
+    padding: 8px 4px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .admin-analytics .admin-home-panel header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .admin-analytics__chart {
+    height: 185px;
+    gap: 6px;
+    grid-auto-columns: minmax(36px, 1fr);
+  }
+
+  .admin-analytics__bar {
+    width: 11px;
+  }
+
+  .admin-analytics__channels {
+    gap: 8px;
+  }
+
+  .admin-analytics__channel-box {
+    padding: 10px 12px;
+  }
+
+  .admin-analytics__channel-box strong {
+    font-size: 20px;
+  }
+
+  .admin-analytics__filters {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .admin-analytics__filters input,
+  .admin-analytics__filters select {
+    width: 100%;
+  }
+
+  .admin-analytics__table-wrap {
+    overflow: visible;
+  }
+
+  .admin-analytics__table thead {
+    display: none;
+  }
+
+  .admin-analytics__table,
+  .admin-analytics__table tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  .admin-analytics__table tr {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px 8px;
+    padding: 12px;
+    border: 1px solid var(--admin-line, var(--line));
+    border-radius: 16px;
+    background: var(--admin-card, #ffffff);
+  }
+
+  .admin-analytics__table td {
+    border: 0;
+    padding: 0;
+  }
+
+  .admin-analytics__table td.is-rank {
+    order: -2;
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: auto;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--pink-dark);
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+
+  .admin-analytics__table td.is-product-cell {
+    order: -1;
+    grid-column: 1 / -1;
+  }
+
+  .admin-analytics__prod {
+    min-width: 0;
+  }
+
+  .admin-analytics__table td.is-metric {
+    grid-column: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    background: #faf7f9;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .admin-analytics__table td.is-metric::before {
+    content: attr(data-label);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+
+  .admin-analytics__total-pill {
+    min-width: 0;
+    padding: 2px 8px;
+    font-size: 12.5px;
+  }
+
+  .admin-shell[data-theme="dark"] .admin-analytics__table tr {
+    background: #1c1b22;
+    border-color: #2f2d3a;
+  }
+
+  .admin-shell[data-theme="dark"] .admin-analytics__table td.is-metric {
+    background: #25232e;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-analytics__channels {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-analytics__table tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-analytics__table td.is-total-cell {
+    grid-column: span 2;
   }
 }
