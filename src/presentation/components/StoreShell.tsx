@@ -8,6 +8,7 @@ import { useCart } from "../cart/cart-context.ts"
 import { CartDrawer } from "./CartDrawer.tsx"
 import { ProductChatbot } from "./ProductChatbot.tsx"
 import { ShareMenu } from "./ShareMenu.tsx"
+import { SnowfallOverlay } from "./SnowfallOverlay.tsx"
 import { StoreLogo } from "./StoreLogo.tsx"
 import {
   BagIcon,
@@ -457,6 +458,7 @@ export function StoreShell() {
         </main>
       </div>
       <CartDrawer />
+      <SnowfallOverlay />
       <ProductChatbot cookiesOpen={cookiesOn} />
       {cookiesOn && (
         <div className="cookies">

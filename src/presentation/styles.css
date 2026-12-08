@@ -9604,3 +9604,75 @@ html.nana-flutter .admin-home-app {
     grid-column: span 2;
   }
 }
+
+
+/* =========================================================
+   COPOS DE NIEVE MINIMALISTAS (CAÍDA INFINITA)
+   ========================================================= */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snowfall__flake {
+  position: absolute;
+  top: -28px;
+  width: var(--snow-size, 8px);
+  height: var(--snow-size, 8px);
+  opacity: var(--snow-opacity, 0.65);
+  will-change: transform;
+  animation: snowfall-fall var(--snow-duration, 14s) linear var(--snow-delay, 0s) infinite;
+}
+
+.snowfall__flake.is-dot {
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.snowfall__flake.is-crystal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.snowfall__flake.is-ice {
+  color: #b8dcff;
+  filter: drop-shadow(0 1px 3px rgba(114, 158, 212, 0.35));
+}
+
+.snowfall__flake.is-rose {
+  color: #f7c3df;
+  filter: drop-shadow(0 1px 3px rgba(234, 15, 124, 0.2));
+}
+
+.snowfall__flake.is-snow {
+  color: #ffffff;
+  filter: drop-shadow(0 1px 3px rgba(108, 128, 158, 0.42));
+}
+
+@keyframes snowfall-fall {
+  0% {
+    transform: translate3d(0, -32px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--snow-sway, 16px), 52vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(0, calc(100vh + 36px), 0) rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .snowfall__flake.is-desktop-only {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    display: none;
+  }
+}
