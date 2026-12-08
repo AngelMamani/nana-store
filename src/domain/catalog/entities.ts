@@ -20,6 +20,7 @@ export type StoreProfile = {
   whatsapp: string
   email: string
   currency: "PEN"
+  christmasMode?: boolean
   videos: StoreVideos
 }
 

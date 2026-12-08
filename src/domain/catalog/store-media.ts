@@ -67,6 +67,7 @@ export function normalizeStoreProfile(store: StoreProfile): StoreProfile {
   return {
     ...store,
     logo: normalizeLogoUrl(store.logo),
+    christmasMode: store.christmasMode ?? true,
     mapLat: asCoord(store.mapLat),
     mapLng: asCoord(store.mapLng),
     videos: {

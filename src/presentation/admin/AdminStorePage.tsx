@@ -155,6 +155,20 @@ export function AdminStorePage() {
               <Glyph name={theme === "dark" ? "sun" : "moon"} />
               {themeLabel}
             </button>
+            <button
+              type="button"
+              className={`btn btn--outline admin-christmas-toggle ${form.christmasMode !== false ? "is-on" : ""}`}
+              aria-pressed={form.christmasMode !== false}
+              onClick={() => {
+                const next = { ...form, christmasMode: form.christmasMode === false }
+                setForm(next)
+                setSaved(false)
+                void persist(next)
+              }}
+            >
+              <span>❄</span>
+              {form.christmasMode !== false ? "Modo Navidad: Activo" : "Modo Navidad: Apagado"}
+            </button>
             <b className={`admin-store-status ${busy ? "is-busy" : saved ? "is-ok" : ""}`}>
               {busy ? "Guardando…" : saved ? "Cambios publicados" : "Listo para editar"}
             </b>

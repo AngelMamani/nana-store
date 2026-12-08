@@ -6,6 +6,12 @@ import { useAuth } from "../auth/auth-context.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
 import { useCart } from "../cart/cart-context.ts"
 import { CartDrawer } from "./CartDrawer.tsx"
+import {
+  ChristmasFooterTrim,
+  ChristmasLightsGarland,
+  ChristmasRibbonBanner,
+  SantaHatBadge,
+} from "./ChristmasDecor.tsx"
 import { ProductChatbot } from "./ProductChatbot.tsx"
 import { ShareMenu } from "./ShareMenu.tsx"
 import { SnowfallOverlay } from "./SnowfallOverlay.tsx"
@@ -43,6 +49,7 @@ const ACCESSORY_SLUGS = new Set(["accesorios"])
 export function StoreShell() {
   useCatalog()
   const store = container.getStore()
+  const christmasOn = store.christmasMode !== false
   const mapEmbed = storeMapEmbed(store)
   const mapLink = storeMapLink(store)
   const categories = container.listCategories()
@@ -76,7 +83,8 @@ export function StoreShell() {
   }
 
   return (
-    <div className="store">
+    <div className={`store ${christmasOn ? "is-christmas" : ""}`}>
+      {christmasOn ? <ChristmasRibbonBanner categories={categories} /> : null}
       <header className="site-header">
         <div className="topbar">
           <button
@@ -91,7 +99,10 @@ export function StoreShell() {
             <span />
           </button>
           <NavLink className="brand" to="/">
-            <StoreLogo src={store.logo} alt="" />
+            <span className="brand__logo-wrap">
+              <StoreLogo src={store.logo} alt="" />
+              {christmasOn ? <SantaHatBadge variant="logo" /> : null}
+            </span>
             <strong>{store.name}</strong>
           </NavLink>
           <form className="search" onSubmit={onSearch}>
@@ -210,6 +221,7 @@ export function StoreShell() {
             </a>
           </div>
         </nav>
+        {christmasOn ? <ChristmasLightsGarland /> : null}
       </header>
 
       <div className="store__body">
@@ -331,6 +343,7 @@ export function StoreShell() {
         <main>
           <Outlet />
           <footer className="site-footer">
+            {christmasOn ? <ChristmasFooterTrim /> : null}
             <div className="site-footer__grid">
               <div className="site-footer__col site-footer__brand">
                 <div className="site-footer__brand-header">
@@ -458,7 +471,7 @@ export function StoreShell() {
         </main>
       </div>
       <CartDrawer />
-      <SnowfallOverlay />
+      {christmasOn ? <SnowfallOverlay /> : null}
       <ProductChatbot cookiesOpen={cookiesOn} />
       {cookiesOn && (
         <div className="cookies">

@@ -8,6 +8,7 @@ import { productStock } from "../../domain/catalog/stock.ts"
 import { container } from "../../infrastructure/composition/container.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
 import { CloseIcon, SendIcon, SparklesIcon } from "./Icons.tsx"
+import { SantaHatBadge } from "./ChristmasDecor.tsx"
 
 type ChatMessage = {
   id: string
@@ -411,6 +412,7 @@ export function ProductChatbot({ cookiesOpen }: { cookiesOpen: boolean }) {
         aria-label={open ? "Cerrar Botcito" : "Abrir asistente Botcito"}
         aria-expanded={open}
       >
+        {store.christmasMode !== false ? <SantaHatBadge variant="bot" /> : null}
         <img src={botcitoAvatar} alt="Botcito" />
         {!open ? <span className="botcito-fab__badge">AI</span> : null}
       </button>

@@ -17,6 +17,7 @@ export function ProductCard({ product }: { product: Product }) {
   const cart = useCart()
   const price = summarizePrice(product)
   const quickAdd = canQuickAdd(product)
+  const christmasOn = container.getStore().christmasMode !== false
 
   function addToCart() {
     const selection = defaultSelection(product)
@@ -37,8 +38,12 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="product-card">
       <Link className="product-card__link" to={`/p/${product.id}`}>
         <div className="product-card__media">
-          {product.pin ? <span className="pin-badge">DESTACADO</span> : null}
-          {price.offer && <span className="offer-badge">OFERTA</span>}
+          {product.pin ? (
+            <span className="pin-badge">{christmasOn ? "✦ DESTACADO" : "DESTACADO"}</span>
+          ) : null}
+          {price.offer && (
+            <span className="offer-badge">{christmasOn ? "★ OFERTA" : "OFERTA"}</span>
+          )}
           {product.video ? <span className="video-badge">VIDEO</span> : null}
           {product.video ? (
             <video src={product.video} muted loop playsInline autoPlay preload="metadata" poster={product.image ?? undefined} />

@@ -9676,3 +9676,221 @@ html.nana-flutter .admin-home-app {
     display: none;
   }
 }
+
+
+/* =========================================================
+   ADORNOS NAVIDEÑOS MINIMALISTAS (MODO NAVIDAD)
+   ========================================================= */
+.brand__logo-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.xmas-hat {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(43, 36, 48, 0.2));
+}
+
+.xmas-hat.is-logo {
+  width: 26px;
+  height: 21px;
+  top: -10px;
+  left: -6px;
+  transform: rotate(-16deg);
+}
+
+.xmas-hat.is-bot {
+  width: 34px;
+  height: 27px;
+  top: -14px;
+  left: -4px;
+  transform: rotate(-14deg);
+  z-index: 2;
+}
+
+.xmas-ribbon {
+  background: linear-gradient(90deg, #9d174d 0%, #be185d 50%, #881337 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.xmas-ribbon__inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 7px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+}
+
+.xmas-ribbon__spark {
+  color: #fde68a;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.xmas-ribbon__inner p {
+  margin: 0;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.xmas-ribbon__cta {
+  color: #9d174d;
+  background: #fff7fb;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 11.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.xmas-ribbon__cta:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.xmas-ribbon__close {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.xmas-ribbon__close:hover {
+  color: #ffffff;
+}
+
+.xmas-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 20px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.xmas-garland svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.xmas-bulb {
+  transition: opacity 0.4s ease;
+}
+
+.xmas-bulb.is-gold {
+  fill: #fbbf24;
+  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.75));
+}
+
+.xmas-bulb.is-rose {
+  fill: #f472b6;
+  filter: drop-shadow(0 0 4px rgba(244, 114, 182, 0.75));
+}
+
+.xmas-bulb.is-mint {
+  fill: #6ee7b7;
+  filter: drop-shadow(0 0 4px rgba(110, 231, 183, 0.75));
+}
+
+.xmas-bulb.is-ice {
+  fill: #93c5fd;
+  filter: drop-shadow(0 0 4px rgba(147, 197, 253, 0.75));
+}
+
+.xmas-bulb.is-group-a {
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
+}
+
+.xmas-bulb.is-group-b {
+  animation: xmas-twinkle 2.4s ease-in-out 1.2s infinite;
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.site-footer {
+  position: relative;
+}
+
+.xmas-footer-trim {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: -22px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.xmas-footer-trim svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.admin-christmas-toggle.is-on {
+  border-color: rgba(234, 15, 124, 0.45);
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+}
+
+.admin-shell[data-theme="dark"] .admin-christmas-toggle.is-on {
+  background: rgba(234, 15, 124, 0.2);
+  border-color: rgba(244, 87, 165, 0.5);
+  color: #ffb8dc;
+}
+
+@media (max-width: 760px) {
+  .xmas-ribbon__inner {
+    padding: 7px 34px 7px 12px;
+    font-size: 11.5px;
+    gap: 8px;
+  }
+
+  .xmas-ribbon__spark {
+    display: none;
+  }
+
+  .xmas-hat.is-logo {
+    width: 22px;
+    height: 18px;
+    top: -8px;
+    left: -5px;
+  }
+
+  .xmas-garland {
+    height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb.is-group-a,
+  .xmas-bulb.is-group-b {
+    animation: none;
+    opacity: 0.9;
+  }
+}
