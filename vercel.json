@@ -18,7 +18,7 @@
       "destination": "https://nana-store-8b0ab.firebaseapp.com/__/firebase/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|__/).*)",
       "destination": "/index.html"
     }
   ]

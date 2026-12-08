@@ -1,13 +1,16 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
+import { totalProductInteractions } from "../../domain/analytics/entities.ts"
 import { formatPen } from "../../domain/catalog/money.ts"
 import { summarizePrice } from "../../domain/catalog/pricing.ts"
 import { isLowStock, productStock } from "../../domain/catalog/stock.ts"
 import { container } from "../../infrastructure/composition/container.ts"
 import { useAuth } from "../auth/auth-context.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
+import { ShareMenu } from "../components/ShareMenu.tsx"
 
 const SHORTCUTS = [
+  { to: "/admin/analiticas", label: "Analíticas", hint: "Visitas e interés", icon: "chart", tone: "pink" },
   { to: "/admin/productos", label: "Productos", hint: "Editar catálogo", icon: "shirt", tone: "pink" },
   { to: "/admin/inventario", label: "Inventario", hint: "Control de stock", icon: "box", tone: "violet" },
   { to: "/admin/ofertas", label: "Ofertas", hint: "Precios promo", icon: "tag", tone: "gold" },
@@ -31,6 +34,8 @@ export function AdminHomePage() {
   const offers = products.filter((product) => summarizePrice(product).offer)
   const low = products.filter((product) => isLowStock(product))
   const [orderCount, setOrderCount] = useState(0)
+  const [visitorsTotal, setVisitorsTotal] = useState(0)
+  const [topProductName, setTopProductName] = useState<string | null>(null)
   const now = new Date()
   const dateLabel = now.toLocaleDateString("es-PE", {
     weekday: "long",
@@ -54,8 +59,21 @@ export function AdminHomePage() {
     const stop = container.subscribeOrders(() => {
       void load()
     })
+    const stopAnalytics = container.analytics.subscribe(
+      (snap) => {
+        if (!active) return
+        setVisitorsTotal(snap.daily.reduce((sum, row) => sum + row.uniqueVisitors, 0))
+        const top = [...snap.products].sort(
+          (a, b) => totalProductInteractions(b) - totalProductInteractions(a),
+        )[0]
+        setTopProductName(top ? top.name : null)
+      },
+      () => undefined,
+    )
     return () => {
+      active = false
       stop()
+      stopAnalytics()
     }
   }, [])
 
@@ -104,6 +122,12 @@ export function AdminHomePage() {
                 </span>
               </li>
             </ul>
+          </Link>
+          <Link className="admin-dash-tile" to="/admin/analiticas">
+            <span className="admin-dash-tile__icon">
+              <HomeGlyph name="chart" />
+            </span>
+            <strong>Analíticas</strong>
           </Link>
           <Link className="admin-dash-tile" to="/admin/productos">
             <span className="admin-dash-tile__icon">
@@ -163,6 +187,15 @@ export function AdminHomePage() {
             <Link className="admin-home-ghost" to="/admin/pedidos">
               Ver pedidos
             </Link>
+            <Link className="admin-home-ghost" to="/admin/analiticas">
+              Analíticas ({visitorsTotal})
+            </Link>
+            <ShareMenu
+              variant="pill"
+              label="Compartir tienda"
+              title={`${store.name} · Tienda oficial`}
+              url={typeof window !== "undefined" ? window.location.origin : "https://nana-store-two.vercel.app"}
+            />
           </div>
         </div>
         <div className="admin-home-hero__brand">
@@ -180,6 +213,13 @@ export function AdminHomePage() {
         <StatCard tone="gold" icon="tag" label="En oferta" value={offers.length} hint="con precio promo" />
         <StatCard tone="coral" icon="alert" label="Stock bajo" value={low.length} hint="3 unidades o menos" />
         <StatCard tone="mint" icon="clipboard" label="Pedidos" value={orderCount} hint="registrados" />
+        <StatCard
+          tone="violet"
+          icon="chart"
+          label="Visitantes"
+          value={visitorsTotal}
+          hint={topProductName ? `Top: ${topProductName.slice(0, 22)}` : "personas en la web"}
+        />
       </section>
 
       <section className="admin-home-shortcuts" aria-label="Accesos rápidos">
@@ -344,6 +384,14 @@ function HomeGlyph({ name }: { name: string }) {
         <path d="M4 6h16" />
         <path d="M4 12h16" />
         <path d="M4 18h16" />
+      </>
+    ),
+    chart: (
+      <>
+        <path d="M3 3v18h18" />
+        <path d="M7 15v-4" />
+        <path d="M12 15V7" />
+        <path d="M17 15v-6" />
       </>
     ),
   }

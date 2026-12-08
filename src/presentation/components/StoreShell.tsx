@@ -1,11 +1,13 @@
-import { useState, type FormEvent } from "react"
-import { NavLink, Outlet, useNavigate } from "react-router-dom"
+import { useEffect, useState, type FormEvent } from "react"
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { storeMapEmbed, storeMapLink } from "../../domain/catalog/store-media.ts"
 import { container } from "../../infrastructure/composition/container.ts"
 import { useAuth } from "../auth/auth-context.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
 import { useCart } from "../cart/cart-context.ts"
 import { CartDrawer } from "./CartDrawer.tsx"
+import { ProductChatbot } from "./ProductChatbot.tsx"
+import { ShareMenu } from "./ShareMenu.tsx"
 import {
   BagIcon,
   CartIcon,
@@ -45,11 +47,16 @@ export function StoreShell() {
   const cart = useCart()
   const auth = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [clothingOpen, setClothingOpen] = useState(true)
   const [desktopDropdownOpen, setDesktopDropdownOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [cookiesOn, setCookiesOn] = useState(() => localStorage.getItem("nana-store.cookies") !== "accepted")
+
+  useEffect(() => {
+    container.analytics.trackPageView(location.pathname)
+  }, [location.pathname])
 
   const clothingCategories = categories.filter((c) => CLOTHING_SLUGS.has(c.slug))
   const shoeCategories = categories.filter((c) => SHOE_SLUGS.has(c.slug))
@@ -94,6 +101,7 @@ export function StoreShell() {
             />
             <button type="submit">Buscar</button>
           </form>
+          <ShareMenu variant="toolbar" />
           <NavLink
             className="toolbar-btn"
             to={auth.customer ? "/cuenta" : "/entrar"}
@@ -429,6 +437,13 @@ export function StoreShell() {
               </div>
             </div>
 
+            <div className="site-footer__share">
+              <ShareMenu
+                variant="inline"
+                url={typeof window !== "undefined" ? window.location.origin : undefined}
+              />
+            </div>
+
             <div className="site-footer__bottom">
               <p>
                 © {CURRENT_YEAR} <strong>{store.name}</strong> · Todos los derechos reservados.
@@ -441,6 +456,7 @@ export function StoreShell() {
         </main>
       </div>
       <CartDrawer />
+      <ProductChatbot cookiesOpen={cookiesOn} />
       {cookiesOn && (
         <div className="cookies">
           <p>Usamos el carrito guardado en este navegador para que puedas seguir tu pedido.</p>

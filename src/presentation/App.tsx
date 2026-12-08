@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom"
 import { AdminCategoriesPage } from "./admin/AdminCategoriesPage.tsx"
+import { AdminAnalyticsPage } from "./admin/AdminAnalyticsPage.tsx"
 import { AdminHomePage } from "./admin/AdminHomePage.tsx"
 import { AdminInventoryPage } from "./admin/AdminInventoryPage.tsx"
 import { AdminLayout } from "./admin/AdminLayout.tsx"
@@ -46,6 +47,7 @@ export function App() {
             <Route path="registro" element={<RegisterPage />} />
             <Route path="admin" element={<AdminLayout />}>
               <Route index element={<AdminHomePage />} />
+              <Route path="analiticas" element={<AdminAnalyticsPage />} />
               <Route path="productos" element={<AdminProductsPage />} />
               <Route path="productos/nuevo" element={<AdminProductFormPage />} />
               <Route path="productos/:productId" element={<AdminProductFormPage />} />

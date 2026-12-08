@@ -46,6 +46,7 @@ import type { Category, Product, StoreProfile, StoreVideoKey, StoreVideoSlot } f
 import type { StoreUser, UserRole } from "../../domain/auth/entities.ts"
 import type { StoreOrder } from "../../domain/ordering/entities.ts"
 import { FirestoreUserDirectory } from "../auth/FirestoreUserDirectory.ts"
+import { FirestoreAnalyticsRepository } from "../analytics/FirestoreAnalyticsRepository.ts"
 import { LocalStorageAccountRepository } from "../auth/LocalStorageAccountRepository.ts"
 import { LocalStorageSessionRepository } from "../auth/LocalStorageSessionRepository.ts"
 import { LocalStorageCartRepository } from "../cart/LocalStorageCartRepository.ts"
@@ -64,6 +65,7 @@ const sessions = new LocalStorageSessionRepository()
 const orders = new FirestoreOrderRepository()
 const users = new FirestoreUserDirectory()
 const firebaseAuthService = new FirebaseAuthService()
+const analytics = new FirestoreAnalyticsRepository()
 
 export const container = {
   hydrateCatalog: () => catalog.hydrate(),
@@ -120,4 +122,5 @@ export const container = {
   listUsers: () => listStoreUsers(users),
   subscribeUsers: (listener: () => void) => users.subscribe(listener),
   updateUserRole: (user: StoreUser, role: UserRole) => changeStoreUserRole(users, user, role),
+  analytics,
 }

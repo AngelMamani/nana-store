@@ -43,5 +43,38 @@ service cloud.firestore {
       allow update: if signedIn() && (request.auth.uid == uid || isStaff());
       allow delete: if isStaff();
     }
+
+    match /analytics_daily/{dateId} {
+      allow read: if isStaff();
+      allow create, update: if request.resource.data.keys().hasOnly([
+        'date',
+        'uniqueVisitors',
+        'pageViews',
+        'productViews',
+        'cartAdds',
+        'whatsappClicks',
+        'chatbotOpens',
+        'chatbotQueries',
+        'shares',
+        'shareByNetwork'
+      ]);
+      allow delete: if false;
+    }
+
+    match /analytics_products/{productId} {
+      allow read: if isStaff();
+      allow create, update: if request.resource.data.keys().hasOnly([
+        'productId',
+        'name',
+        'image',
+        'categoryId',
+        'views',
+        'cartAdds',
+        'whatsappClicks',
+        'chatClicks',
+        'lastInteractedAt'
+      ]);
+      allow delete: if false;
+    }
   }
 }

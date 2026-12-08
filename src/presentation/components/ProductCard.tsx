@@ -9,6 +9,7 @@ import {
   selectedUnitPrice,
   summarizePrice,
 } from "../../domain/catalog/pricing.ts"
+import { container } from "../../infrastructure/composition/container.ts"
 import { useCart } from "../cart/cart-context.ts"
 import { CartIcon } from "./Icons.tsx"
 
@@ -29,6 +30,7 @@ export function ProductCard({ product }: { product: Product }) {
       unitCost: product.cost ?? null,
       quantity: 1,
     })
+    container.analytics.trackProductCartAdd(product)
   }
 
   return (

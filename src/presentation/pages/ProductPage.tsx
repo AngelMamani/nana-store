@@ -20,6 +20,7 @@ import { useAuth } from "../auth/auth-context.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
 import { useCart } from "../cart/cart-context.ts"
 import { ProductCarousel } from "../components/ProductCarousel.tsx"
+import { ShareMenu } from "../components/ShareMenu.tsx"
 
 function ProductDetail({ product }: { product: Product }) {
   const navigate = useNavigate()
@@ -41,6 +42,10 @@ function ProductDetail({ product }: { product: Product }) {
     document.title = `${product.name} · ${store.name}`
     window.scrollTo(0, 0)
   }, [product.name, store.name])
+
+  useEffect(() => {
+    container.analytics.trackProductView(product)
+  }, [product])
 
   const thumbs = useMemo(
     () => [
@@ -90,6 +95,7 @@ function ProductDetail({ product }: { product: Product }) {
       unitCost: product.cost ?? null,
       quantity,
     })
+    container.analytics.trackProductCartAdd(product)
   }
 
   return (
@@ -195,9 +201,24 @@ function ProductDetail({ product }: { product: Product }) {
               <p>{product.description}</p>
             </section>
           )}
-          <a className="btn btn--whatsapp" href={interest} target="_blank" rel="noreferrer">
-            Preguntas sobre el producto por WhatsApp
-          </a>
+          <div className="product__share-actions">
+            <a
+              className="btn btn--whatsapp"
+              href={interest}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => container.analytics.trackProductWhatsapp(product)}
+            >
+              Preguntas sobre el producto por WhatsApp
+            </a>
+            <ShareMenu
+              variant="pill"
+              label="Compartir producto"
+              title={`${product.name} · ${store.name}`}
+              description={`Mira "${product.name}" en ${store.name} a ${formatPen(price)}.`}
+              image={activePhoto}
+            />
+          </div>
         </div>
       </div>
       {related.length > 0 ? (
