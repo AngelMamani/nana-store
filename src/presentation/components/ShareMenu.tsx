@@ -13,6 +13,7 @@ import {
   WhatsAppIcon,
   XSocialIcon,
 } from "./Icons.tsx"
+import { StoreLogo } from "./StoreLogo.tsx"
 
 type ShareMenuProps = {
   title?: string
@@ -275,7 +276,7 @@ export function ShareMenu({
             </header>
 
             <div className="share-modal__preview">
-              {previewImage ? <img src={previewImage} alt="" /> : <span className="share-modal__ph">NaNa</span>}
+              <StoreLogo src={previewImage} alt="" />
               <div>
                 <strong>{store.name}</strong>
                 <span>{shareUrl}</span>

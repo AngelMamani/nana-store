@@ -1,5 +1,6 @@
 import type { StoreProfile, StoreVideoKey, StoreVideoSlot, StoreVideos } from "./entities.ts"
 
+export const DEFAULT_STORE_LOGO = "/nana-logo.png"
 export const STORE_VIDEO_KEYS: StoreVideoKey[] = ["hero", "showcase", "story"]
 
 export const STORE_VIDEO_COPY: Record<
@@ -54,11 +55,18 @@ function asCoord(value: unknown): number | null {
   return Number.isFinite(amount) ? amount : null
 }
 
+function normalizeLogoUrl(logo: unknown): string {
+  const value = typeof logo === "string" ? logo.trim() : ""
+  if (!value || value.includes("kyte-7c484")) return DEFAULT_STORE_LOGO
+  return value
+}
+
 export function normalizeStoreProfile(store: StoreProfile): StoreProfile {
   const defaults = defaultStoreVideos()
   const current = store.videos
   return {
     ...store,
+    logo: normalizeLogoUrl(store.logo),
     mapLat: asCoord(store.mapLat),
     mapLng: asCoord(store.mapLng),
     videos: {

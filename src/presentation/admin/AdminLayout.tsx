@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom"
 import { container } from "../../infrastructure/composition/container.ts"
 import { useAuth } from "../auth/auth-context.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
+import { StoreLogo } from "../components/StoreLogo.tsx"
 import { useAdminGuard } from "./useAdminGuard.ts"
 
 const NAV_COLLAPSED_KEY = "nana-admin-nav-collapsed"
@@ -122,7 +123,7 @@ export function AdminLayout() {
       />
       <aside className="admin-nav" id="admin-nav">
         <div className="admin-nav__brand">
-          <img src={store.logo} alt="" />
+          <StoreLogo src={store.logo} alt="" />
           <div className="admin-nav__brand-copy">
             <strong>NaNa Admin</strong>
             <span>{isDev ? "Desarrollador" : "Administrador"}</span>
@@ -190,7 +191,7 @@ export function AdminLayout() {
             <NavGlyph name="menu" />
           </button>
           <div className="admin-topbar__brand">
-            <img src={store.logo} alt="" />
+            <StoreLogo src={store.logo} alt="" />
             <strong>NaNa Admin</strong>
           </div>
         </header>

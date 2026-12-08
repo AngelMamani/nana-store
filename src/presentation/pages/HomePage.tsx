@@ -5,6 +5,7 @@ import { useCart } from "../cart/cart-context.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
 import { normalizeStoreProfile } from "../../domain/catalog/store-media.ts"
 import { ProductCarousel } from "../components/ProductCarousel.tsx"
+import { StoreLogo } from "../components/StoreLogo.tsx"
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -375,7 +376,7 @@ export function HomePage() {
           <div className="story-modal__dialog" onClick={(event) => event.stopPropagation()}>
             <div className="story-modal__header">
               <div className="story-modal__brand">
-                <img src={store.logo} alt="" className="story-modal__logo" />
+                <StoreLogo src={store.logo} alt="" className="story-modal__logo" />
                 <div>
                   <strong>{store.name}</strong>
                   <small>{videos.story.description || "Novedades en tienda"}</small>

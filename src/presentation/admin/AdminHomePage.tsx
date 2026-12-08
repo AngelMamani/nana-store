@@ -8,6 +8,7 @@ import { container } from "../../infrastructure/composition/container.ts"
 import { useAuth } from "../auth/auth-context.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
 import { ShareMenu } from "../components/ShareMenu.tsx"
+import { StoreLogo } from "../components/StoreLogo.tsx"
 
 const SHORTCUTS = [
   { to: "/admin/analiticas", label: "Analíticas", hint: "Visitas e interés", icon: "chart", tone: "pink" },
@@ -199,7 +200,7 @@ export function AdminHomePage() {
           </div>
         </div>
         <div className="admin-home-hero__brand">
-          <img src={store.logo} alt="" />
+          <StoreLogo src={store.logo} alt="" />
           <div className="admin-home-hero__brand-copy">
             <strong>{store.name}</strong>
             <span>Panel de administración</span>

@@ -8,6 +8,7 @@ import { useCart } from "../cart/cart-context.ts"
 import { CartDrawer } from "./CartDrawer.tsx"
 import { ProductChatbot } from "./ProductChatbot.tsx"
 import { ShareMenu } from "./ShareMenu.tsx"
+import { StoreLogo } from "./StoreLogo.tsx"
 import {
   BagIcon,
   CartIcon,
@@ -89,7 +90,7 @@ export function StoreShell() {
             <span />
           </button>
           <NavLink className="brand" to="/">
-            <img src={store.logo} alt="" />
+            <StoreLogo src={store.logo} alt="" />
             <strong>{store.name}</strong>
           </NavLink>
           <form className="search" onSubmit={onSearch}>
@@ -220,7 +221,7 @@ export function StoreShell() {
         <aside className={`sidebar ${menuOpen ? "is-open" : ""}`}>
           <div className="sidebar__head">
             <div className="sidebar__brand">
-              <img src={store.logo} alt="" className="sidebar__avatar" />
+              <StoreLogo src={store.logo} alt="" className="sidebar__avatar" />
               <div className="sidebar__brand-info">
                 <strong>{store.name}</strong>
                 <span className="sidebar__badge">
@@ -332,7 +333,7 @@ export function StoreShell() {
             <div className="site-footer__grid">
               <div className="site-footer__col site-footer__brand">
                 <div className="site-footer__brand-header">
-                  <img src={store.logo} alt={store.name} className="site-footer__logo" />
+                  <StoreLogo src={store.logo} alt={store.name} className="site-footer__logo" />
                   <strong>{store.name}</strong>
                 </div>
                 <p className="site-footer__tagline">

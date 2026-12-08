@@ -5,6 +5,7 @@ import { authErrorMessage } from "../auth/auth-error.ts"
 import { useAuth } from "../auth/auth-context.ts"
 import { container } from "../../infrastructure/composition/container.ts"
 import { GoogleIcon } from "../components/Icons.tsx"
+import { StoreLogo } from "../components/StoreLogo.tsx"
 import loginBackground from "../../assets/login.png"
 
 export function LoginPage() {
@@ -103,7 +104,7 @@ export function LoginPage() {
         <div className="fullscreen-auth__card">
           <div className="fullscreen-auth__header">
             <Link to="/" className="fullscreen-auth__brand-circle" title="Ir a inicio">
-              <img src={store.logo} alt={store.name} />
+              <StoreLogo src={store.logo} alt={store.name} />
             </Link>
           </div>
 
