@@ -18,7 +18,9 @@ import {
 import { container } from "../../infrastructure/composition/container.ts"
 import { useAuth } from "../auth/auth-context.ts"
 import { useCart } from "../cart/cart-context.ts"
+import { useCatalog } from "../catalog/catalog-context.ts"
 import { BagIcon, CartIcon, ShirtIcon, UserIcon, WhatsAppIcon } from "../components/Icons.tsx"
+import { CustomerProfileForm } from "../crm/CustomerProfileForm.tsx"
 
 function accountInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -50,10 +52,12 @@ function formatDate(value: string) {
 }
 
 export function AccountPage() {
+  useCatalog()
   const auth = useAuth()
   const cart = useCart()
   const navigate = useNavigate()
   const store = container.getStore()
+  const categories = container.listCategories()
   const customer = auth.customer
   const [orders, setOrders] = useState<StoreOrder[]>([])
   const [ordersError, setOrdersError] = useState("")
@@ -186,6 +190,17 @@ export function AccountPage() {
             )
           })}
         </ul>
+      </section>
+
+      <section className="account-crm-section" aria-label="Encuesta de preferencias">
+        <p className="account-kicker">CRM · Recomendador KNN</p>
+        <CustomerProfileForm
+          categories={categories}
+          defaultCustomerName={customer.name}
+          title="Encuesta de preferencias"
+          subtitle="Cuéntanos tus gustos para guardar tu perfil en Firestore y mejorar las recomendaciones de NaNa Store."
+          submitLabel="Guardar mis preferencias"
+        />
       </section>
 
       <section className="account-shortcuts" aria-label="Accesos">

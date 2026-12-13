@@ -76,5 +76,26 @@ service cloud.firestore {
       ]);
       allow delete: if false;
     }
+
+    match /crm_profiles/{profileId} {
+      allow read, delete: if isStaff();
+      allow create: if request.resource.data.keys().hasOnly([
+        'customerName',
+        'age',
+        'budget',
+        'monthlyPurchases',
+        'occasion',
+        'priority',
+        'preferredCategoryId',
+        'preferredCategoryName',
+        'createdAt'
+      ])
+        && request.resource.data.age is number
+        && request.resource.data.budget is number
+        && request.resource.data.monthlyPurchases is number
+        && request.resource.data.preferredCategoryId is string
+        && request.resource.data.preferredCategoryName is string;
+      allow update: if false;
+    }
   }
 }

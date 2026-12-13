@@ -105,7 +105,7 @@ export function AdminProductFormPage() {
       colors: namedColors,
       taken: collectTakenCodes(container.listProducts(), existing?.id),
     })
-  }, [categories, colors, existing?.id, form.categoryId, form.name, namedColors, namedSizes])
+  }, [categories, existing?.id, form.categoryId, form.name, namedColors, namedSizes])
 
   const preview = useMemo(() => {
     const price = Number(form.price) || 0
@@ -266,6 +266,8 @@ export function AdminProductFormPage() {
       return
     }
     const promotionalPrice = form.promotionalPrice === "" ? null : Number(form.promotionalPrice)
+    const normalizedPromo =
+      promotionalPrice !== null && Number.isFinite(promotionalPrice) ? promotionalPrice : null
     const cost = parseMoney(form.cost)
     const product: Product = {
       id,
@@ -277,7 +279,7 @@ export function AdminProductFormPage() {
       gallery,
       video,
       price,
-      promotionalPrice: promotionalPrice !== null && Number.isFinite(promotionalPrice) ? promotionalPrice : null,
+      promotionalPrice: normalizedPromo,
       cost,
       pin: form.pin,
       rank:
@@ -300,10 +302,8 @@ export function AdminProductFormPage() {
         const amount = raw === "" ? null : Number(raw)
         return {
           ...variant,
-          price: variant.price || price,
-          promotionalPrice:
-            variant.promotionalPrice ??
-            (promotionalPrice !== null && Number.isFinite(promotionalPrice) ? promotionalPrice : null),
+          price,
+          promotionalPrice: normalizedPromo,
           stock: amount !== null && Number.isFinite(amount) ? amount : null,
           code: sku?.code ?? null,
           printCode: sku?.printCode ?? null,

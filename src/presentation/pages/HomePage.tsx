@@ -1,11 +1,13 @@
 import { Fragment, useEffect, useRef, useState, type RefObject } from "react"
 import { Link } from "react-router-dom"
 import { container } from "../../infrastructure/composition/container.ts"
+import { useAuth } from "../auth/auth-context.ts"
 import { useCart } from "../cart/cart-context.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
 import { normalizeStoreProfile } from "../../domain/catalog/store-media.ts"
 import { ProductCarousel } from "../components/ProductCarousel.tsx"
 import { StoreLogo } from "../components/StoreLogo.tsx"
+import { CustomerProfileForm } from "../crm/CustomerProfileForm.tsx"
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -28,8 +30,10 @@ type HeroSlide = {
 
 export function HomePage() {
   useCatalog()
+  const auth = useAuth()
   const cart = useCart()
   const store = normalizeStoreProfile(container.getStore())
+  const categories = container.listCategories()
   const sections = container.getHomeSections()
   const videos = store.videos
   const heroSrc = videos.hero.url
@@ -234,9 +238,8 @@ export function HomePage() {
         {slides.map((slide, index) => (
           <img
             key={slide.src}
-            className={`store-hero__media ${slide.kind === "benefits" ? "is-contain" : ""} ${
-              index === slideIndex ? "is-active" : ""
-            }`}
+            className={`store-hero__media ${slide.kind === "benefits" ? "is-contain" : ""} ${index === slideIndex ? "is-active" : ""
+              }`}
             src={slide.src}
             alt={index === slideIndex ? slide.alt : ""}
             referrerPolicy="no-referrer"
@@ -312,6 +315,27 @@ export function HomePage() {
         <p className="store-benefits__store">
           También visita nuestra tienda física: {store.address || "Jr. Amazonas, Puerto Maldonado"}
         </p>
+      </section>
+
+      <section id="encuesta" className="home-crm-band" aria-label="Encuesta de preferencias CRM">
+        <div className="home-crm-band__copy">
+          <span className="crm-survey-badge">CRM · Recomendador KNN</span>
+          <h2>Ayúdanos a recomendarte lo ideal</h2>
+          <p>
+            Completa esta breve encuesta (tengas o no cuenta). Tus respuestas entrenan nuestro modelo
+            KNN en tiempo real para sugerirte las categorías perfectas en {store.name}.
+          </p>
+        </div>
+        <div className="home-crm-band__card">
+          <CustomerProfileForm
+            key={auth.customer?.id ?? "guest"}
+            categories={categories}
+            defaultCustomerName={auth.customer?.name ?? ""}
+            title="Encuesta de preferencias"
+            subtitle="Solo toma 15 segundos. El nombre es opcional."
+            submitLabel="Enviar respuesta"
+          />
+        </div>
       </section>
 
       <div id="colecciones" className="home-feed">

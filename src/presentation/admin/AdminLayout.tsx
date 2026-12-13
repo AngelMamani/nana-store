@@ -20,6 +20,7 @@ export type AdminShellContext = {
 const MENU: { to: string; label: string; icon: string; end?: boolean }[] = [
   { to: "/admin", label: "Inicio", end: true, icon: "home" },
   { to: "/admin/analiticas", label: "Analíticas", icon: "chart" },
+  { to: "/admin/crm-knn", label: "CRM · KNN", icon: "spark" },
   { to: "/admin/productos", label: "Productos", icon: "shirt" },
   { to: "/admin/categorias", label: "Categorías", icon: "grid" },
   { to: "/admin/inventario", label: "Inventario", icon: "box" },
@@ -316,6 +317,16 @@ function NavGlyph({ name }: { name: string }) {
         <path d="M7 15v-4" />
         <path d="M12 15V7" />
         <path d="M17 15v-6" />
+      </>
+    ),
+    spark: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <circle cx="5" cy="6" r="2" />
+        <circle cx="19" cy="6" r="2" />
+        <circle cx="5" cy="18" r="2" />
+        <circle cx="19" cy="18" r="2" />
+        <path d="M9.8 10.2 6.5 7.5M14.2 10.2l3.3-2.7M9.8 13.8l-3.3 2.7M14.2 13.8l3.3 2.7" />
       </>
     ),
   }

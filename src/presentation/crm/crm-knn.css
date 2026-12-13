@@ -1,0 +1,469 @@
+/* CRM + KNN Module Styles (Store light + Admin light/dark) */
+
+.crm-survey-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 18px 56px;
+}
+
+.crm-survey-hero {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.crm-survey-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.crm-survey-hero h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.crm-survey-hero p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.crm-survey-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 10px 30px rgba(43, 36, 48, 0.06);
+}
+
+.account-crm-section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px;
+  margin-top: 18px;
+}
+
+.account-crm-section .account-kicker {
+  margin-bottom: 6px;
+}
+
+.home-crm-band {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  margin: 28px 0;
+  padding: 26px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fff5fa 0%, #ffffff 65%);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 28px rgba(43, 36, 48, 0.05);
+}
+
+.home-crm-band__copy h2 {
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.home-crm-band__copy p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.home-crm-band__card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+/* Reusable CustomerProfileForm */
+.crm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.crm-form__head h2 {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+
+.crm-form__head p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.crm-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.crm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.crm-field--full {
+  grid-column: 1 / -1;
+}
+
+.crm-field span {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.crm-field span em {
+  font-weight: 500;
+  font-style: normal;
+  color: var(--muted);
+}
+
+.crm-field input,
+.crm-field select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.crm-field input:focus,
+.crm-field select:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(244, 87, 165, 0.16);
+}
+
+.crm-field--highlight select {
+  border-color: var(--pink);
+  background: var(--pink-soft);
+  color: #2b2430;
+  font-weight: 700;
+}
+
+.crm-alert {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.crm-alert--error {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+}
+
+.crm-alert--success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.crm-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.crm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+}
+
+.crm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.crm-btn--primary {
+  background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+  color: #ffffff;
+}
+
+.crm-btn--primary:hover:not(:disabled) {
+  opacity: 0.94;
+}
+
+.crm-btn--ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: inherit;
+}
+
+.crm-btn--ghost:hover:not(:disabled) {
+  border-color: var(--pink);
+  color: var(--pink-dark);
+}
+
+.crm-btn--danger {
+  background: transparent;
+  border-color: #fecdd3;
+  color: #e11d48;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+/* Admin CRM + KNN Workspace */
+.crm-admin-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.crm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.crm-tab {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.crm-tab.is-active {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #ffffff;
+}
+
+.crm-knn-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.crm-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.crm-panel--sticky {
+  position: sticky;
+  top: 20px;
+}
+
+.crm-result-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(244, 87, 165, 0.14), rgba(234, 15, 124, 0.06));
+  border: 1px solid rgba(244, 87, 165, 0.35);
+  margin-bottom: 18px;
+}
+
+.crm-result-hero small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pink-dark);
+}
+
+.crm-result-hero h3 {
+  font-size: 1.45rem;
+  margin-top: 2px;
+}
+
+.crm-confidence-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--pink-dark);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.crm-votes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.crm-vote-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 74px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.crm-vote-bar {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.18);
+  overflow: hidden;
+}
+
+.crm-vote-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--pink), var(--pink-dark));
+}
+
+.crm-section-title {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 18px 0 10px;
+}
+
+.crm-reco-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.crm-reco-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.crm-reco-card:hover {
+  border-color: var(--pink);
+  transform: translateY(-2px);
+}
+
+.crm-reco-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.crm-reco-card strong {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.crm-reco-card span {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--pink-dark);
+}
+
+.crm-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+}
+
+.crm-empty {
+  text-align: center;
+  padding: 36px 18px;
+  color: var(--muted);
+}
+
+/* Dark theme adjustments inside AdminLayout */
+[data-theme="dark"] .crm-panel {
+  background: #171923;
+  border-color: #2a2e3f;
+}
+
+[data-theme="dark"] .crm-field input,
+[data-theme="dark"] .crm-field select {
+  background: #11131b;
+  border-color: #2d3245;
+  color: #f4f5f8;
+}
+
+[data-theme="dark"] .crm-field--highlight select {
+  background: rgba(244, 87, 165, 0.18);
+  border-color: var(--pink);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .crm-btn--ghost,
+[data-theme="dark"] .crm-tab:not(.is-active),
+[data-theme="dark"] .crm-reco-card {
+  border-color: #2d3245;
+}
+
+[data-theme="dark"] .crm-pill {
+  background: rgba(244, 87, 165, 0.2);
+  color: #ff8bc7;
+}
+
+@media (max-width: 960px) {
+  .crm-knn-layout,
+  .home-crm-band {
+    grid-template-columns: 1fr;
+  }
+
+  .home-crm-band {
+    padding: 18px;
+  }
+
+  .crm-panel--sticky {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .crm-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .crm-survey-card {
+    padding: 18px;
+  }
+}

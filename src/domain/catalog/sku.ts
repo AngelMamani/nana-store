@@ -75,6 +75,17 @@ export function collectTakenCodes(products: Product[], exceptId?: string) {
   return taken
 }
 
+function makeUniqueCode(base: string, used: Set<string>, taken: Set<string>): string {
+  let candidate = base
+  let index = 2
+  while (used.has(fold(candidate)) || taken.has(fold(candidate))) {
+    candidate = `${base}-${index}`
+    index += 1
+  }
+  used.add(fold(candidate))
+  return candidate
+}
+
 export function buildProductSkus(input: {
   categoryName: string
   productName: string
@@ -90,14 +101,21 @@ export function buildProductSkus(input: {
   const category = categoryToken(input.categoryName)
   const sizeList = sizes.length ? sizes : [null]
   const colorList = colors.length ? colors : [null]
+  const fitted = fitSku(category, name, sizes, colors)
 
-  for (let attempt = 1; attempt <= 30; attempt += 1) {
-    const fitted = fitSku(category, name, sizes, colors)
+  let attempt = 1
+  while (attempt <= 999) {
     const suffix = attempt === 1 ? "" : String(attempt)
     const nameToken = suffix
       ? `${fitted.nameToken.slice(0, Math.max(3, fitted.nameToken.length - suffix.length))}${suffix}`
       : fitted.nameToken
     const model = `${category}-${nameToken}`
+    if (input.taken.has(fold(model))) {
+      attempt += 1
+      continue
+    }
+
+    const used = new Set<string>([fold(model)])
     const labels: SkuLabel[] = []
     for (const color of colorList) {
       for (const size of sizeList) {
@@ -109,20 +127,22 @@ export function buildProductSkus(input: {
           ...(size ? [{ name: "Tamaño", title: size }] : []),
         ]
         const caption = [size, color].filter(Boolean).join(" · ")
+        const code = makeUniqueCode(parts.join("-"), used, input.taken)
+        const printCode = makeUniqueCode(
+          printCodeFor(category, nameToken, size, color),
+          used,
+          input.taken,
+        )
         labels.push({
           key: variantOptionKey(options),
-          code: parts.join("-"),
-          printCode: printCodeFor(category, nameToken, size, color),
+          code,
+          printCode,
           caption,
           size,
           color,
         })
       }
     }
-    const codes = [model, ...labels.flatMap((label) => [label.code, label.printCode])]
-    const unique = new Set(codes.map((code) => fold(code)))
-    if (unique.size !== codes.length) continue
-    if (codes.some((code) => input.taken.has(fold(code)))) continue
     return { model, labels }
   }
   return null
