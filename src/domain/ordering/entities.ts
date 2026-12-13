@@ -152,11 +152,28 @@ export function orderProfitOf(order: {
   total?: number
 }) {
   const costs = orderCostTotal(order.lines)
-  const revenue = Number.isFinite(order.total) ? Number(order.total) : orderPayableTotal(order)
+  if (costs.missing === 0) {
+    const revenue = Number.isFinite(order.total) ? Number(order.total) : orderPayableTotal(order)
+    return {
+      amount: money2(revenue - costs.amount),
+      missing: 0,
+      cost: costs.amount,
+    }
+  }
+
+  let knownRevenue = 0
+  let knownCost = 0
+  for (const line of order.lines) {
+    const cost = lineCostTotal(line)
+    if (cost === null) continue
+    knownRevenue += lineNet(line)
+    knownCost += cost
+  }
+
   return {
-    amount: money2(revenue - costs.amount),
+    amount: money2(knownRevenue - knownCost),
     missing: costs.missing,
-    cost: costs.amount,
+    cost: money2(knownCost),
   }
 }
 

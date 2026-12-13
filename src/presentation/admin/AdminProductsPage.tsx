@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
 import { formatPen } from "../../domain/catalog/money.ts"
-import { productProfit } from "../../domain/catalog/profit.ts"
+import { productCost, productProfit } from "../../domain/catalog/profit.ts"
 import { summarizePrice } from "../../domain/catalog/pricing.ts"
 import { searchProducts } from "../../domain/catalog/search.ts"
 import { productStock } from "../../domain/catalog/stock.ts"
@@ -41,6 +41,12 @@ export function AdminProductsPage() {
   const [categoryId, setCategoryId] = useState("all")
   const [view, setView] = useState<ProductView>(readView)
   const [page, setPage] = useState(1)
+  const [fillingCosts, setFillingCosts] = useState(false)
+
+  const missingCostProducts = useMemo(
+    () => products.filter((product) => productCost(product) === null && product.price > 0),
+    [products],
+  )
 
   const filtered = useMemo(() => {
     const found = searchProducts(products, query)
@@ -79,6 +85,44 @@ export function AdminProductsPage() {
     navigate(`/admin/productos/${product.id}`)
   }
 
+  async function fillMissingCosts() {
+    if (missingCostProducts.length === 0 || fillingCosts) return
+    const ok = await confirmAdminAction({
+      title: "Completar costos faltantes",
+      text: `Se asignará el costo (50% del precio de venta) a ${missingCostProducts.length} productos que aún no tienen costo registrado.`,
+      confirmText: "Completar costos",
+      icon: "question",
+    })
+    if (!ok) return
+
+    setFillingCosts(true)
+    try {
+      const targets = [...missingCostProducts]
+      for (let i = 0; i < targets.length; i += 15) {
+        const chunk = targets.slice(i, i + 15)
+        await Promise.all(
+          chunk.map((product) =>
+            container.saveProduct({
+              ...product,
+              cost: Math.round((product.price / 2) * 100) / 100,
+            }),
+          ),
+        )
+      }
+      await showAdminSuccess(
+        "Costos actualizados",
+        `Se asignó el costo al 50% en ${targets.length} productos.`,
+      )
+    } catch {
+      await showAdminError(
+        "No se pudieron completar los costos",
+        "Verifica tu conexión o permisos en Firestore e inténtalo de nuevo.",
+      )
+    } finally {
+      setFillingCosts(false)
+    }
+  }
+
   async function remove(product: Product) {
     const ok = await confirmAdminAction({
       title: "Eliminar producto",
@@ -106,10 +150,24 @@ export function AdminProductsPage() {
             {categoryId !== "all" ? " en esta categoría" : ""} · {PAGE_SIZE} por página
           </p>
         </div>
-        <button type="button" className="btn" onClick={createProduct}>
-          <Glyph name="plus" />
-          Nuevo producto
-        </button>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
+          {missingCostProducts.length > 0 && (
+            <button
+              type="button"
+              className="btn btn--outline"
+              disabled={fillingCosts}
+              onClick={() => void fillMissingCosts()}
+            >
+              {fillingCosts
+                ? "Completando costos…"
+                : `Completar costos (${missingCostProducts.length})`}
+            </button>
+          )}
+          <button type="button" className="btn" onClick={createProduct}>
+            <Glyph name="plus" />
+            Nuevo producto
+          </button>
+        </div>
       </section>
 
       <div className="admin-products-toolbar">
