@@ -10,11 +10,18 @@ import {
   recommendedSalePrice,
 } from "../../domain/catalog/profit.ts"
 import { buildProductSkus, collectTakenCodes } from "../../domain/catalog/sku.ts"
-import { extractColors, extractSizes, rebuildVariations, variantOptionKey } from "../../domain/catalog/variants.ts"
+import {
+  extractColorImages,
+  extractColors,
+  extractSizes,
+  rebuildVariations,
+  variantOptionKey,
+} from "../../domain/catalog/variants.ts"
 import { container } from "../../infrastructure/composition/container.ts"
 import { printP50Labels } from "../../infrastructure/printing/p50s-printer.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
 import { showAdminError, showAdminSuccess } from "./admin-alerts.ts"
+import "./admin-color-photos.css"
 
 const MAX_VIDEO_MB = 80
 
@@ -76,6 +83,9 @@ export function AdminProductFormPage() {
   const [form, setForm] = useState<FormState>(() => toForm(existing))
   const [sizes, setSizes] = useState(() => extractSizes(existing?.variations ?? []))
   const [colors, setColors] = useState(() => extractColors(existing?.variations ?? []))
+  const [colorImages, setColorImages] = useState<Record<string, string>>(() =>
+    extractColorImages(existing?.variations ?? []),
+  )
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(0)
   const [videoProgress, setVideoProgress] = useState<number | null>(null)
@@ -118,8 +128,9 @@ export function AdminProductFormPage() {
       colors.map((item) => item.trim()).filter(Boolean),
       existing?.variants ?? [],
       null,
+      colorImages,
     )
-  }, [form.price, form.promotionalPrice, sizes, colors, existing, id])
+  }, [form.price, form.promotionalPrice, sizes, colors, existing, id, colorImages])
 
   function patch(partial: Partial<FormState>) {
     setForm((current) => ({ ...current, ...partial }))
@@ -157,7 +168,19 @@ export function AdminProductFormPage() {
   }
 
   function changeColor(index: number, value: string) {
+    const previous = colors[index]?.trim() ?? ""
+    const nextName = value.trim()
     remapStocks("Color", colors[index], value)
+    if (previous && previous !== nextName) {
+      setColorImages((current) => {
+        if (!(previous in current)) return current
+        const next = { ...current }
+        const assigned = next[previous]
+        delete next[previous]
+        if (nextName) next[nextName] = assigned
+        return next
+      })
+    }
     setColors((current) => current.map((item, itemIndex) => (itemIndex === index ? value : item)))
   }
 
@@ -167,7 +190,28 @@ export function AdminProductFormPage() {
   }
 
   function removeColor(index: number) {
+    const removed = colors[index]?.trim() ?? ""
+    if (removed) {
+      setColorImages((current) => {
+        if (!(removed in current)) return current
+        const next = { ...current }
+        delete next[removed]
+        return next
+      })
+    }
     setColors((current) => current.filter((_, itemIndex) => itemIndex !== index))
+  }
+
+  function assignColorImage(colorName: string, imageUrl: string | null) {
+    setColorImages((current) => {
+      const next = { ...current }
+      if (!imageUrl || next[colorName] === imageUrl) {
+        delete next[colorName]
+      } else {
+        next[colorName] = imageUrl
+      }
+      return next
+    })
   }
 
   function removeSize(index: number) {
@@ -510,7 +554,13 @@ export function AdminProductFormPage() {
                     <button
                       type="button"
                       className="is-danger"
-                      onClick={() => setGallery((current) => current.filter((item) => item !== image))}
+                      onClick={() => {
+                        setGallery((current) => current.filter((item) => item !== image))
+                        setColorImages((current) => {
+                          const entries = Object.entries(current).filter(([, url]) => url !== image)
+                          return Object.fromEntries(entries)
+                        })
+                      }}
                     >
                       Quitar
                     </button>
@@ -601,6 +651,64 @@ export function AdminProductFormPage() {
               + Talla
             </button>
           </div>
+
+          {namedColors.length > 0 && (
+            <div className="admin-color-photos">
+              <div className="admin-color-photos__head">
+                <strong>Foto por color</strong>
+                <p>
+                  {gallery.length > 0
+                    ? "Toca la foto que corresponde a cada color. Las tallas heredan la foto del color y muestran solo las disponibles con stock."
+                    : "Sube fotos arriba para poder asignar una imagen a cada color."}
+                </p>
+              </div>
+              {gallery.length > 0 && (
+                <div className="admin-color-photos__list">
+                  {[...new Set(namedColors)].map((colorName) => {
+                    const assigned = colorImages[colorName] ?? null
+                    return (
+                      <div key={colorName} className="admin-color-photo-row">
+                        <div className="admin-color-photo-row__label">
+                          {assigned ? (
+                            <img src={assigned} alt={colorName} className="admin-color-photo-row__preview" />
+                          ) : (
+                            <span className="admin-color-photo-row__placeholder">Sin</span>
+                          )}
+                          <div>
+                            <strong>{colorName}</strong>
+                            <span>{assigned ? "Foto asignada" : "Usa foto principal"}</span>
+                          </div>
+                        </div>
+                        <div className="admin-color-photo-row__choices" role="group" aria-label={`Foto para ${colorName}`}>
+                          {gallery.map((image, idx) => (
+                            <button
+                              key={image}
+                              type="button"
+                              className={`admin-color-photo-pick ${assigned === image ? "is-selected" : ""}`}
+                              title={assigned === image ? "Quitar foto asignada" : `Asignar foto ${idx + 1} a ${colorName}`}
+                              aria-pressed={assigned === image}
+                              onClick={() => assignColorImage(colorName, image)}
+                            >
+                              <img src={image} alt="" />
+                            </button>
+                          ))}
+                          {assigned && (
+                            <button
+                              type="button"
+                              className="admin-color-photo-clear"
+                              onClick={() => assignColorImage(colorName, null)}
+                            >
+                              Quitar
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="admin-table-wrapper">
             <table className="admin-table admin-stock-table">

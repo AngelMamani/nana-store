@@ -1146,6 +1146,44 @@ main { min-width: 0; padding: 20px 24px 48px; }
   border-radius: 18px;
   overflow: hidden;
   background: white;
+  touch-action: pan-y;
+}
+.gallery__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(43, 36, 48, 0.12);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(43, 36, 48, 0.14);
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.gallery__nav:hover {
+  background: #ffffff;
+}
+.gallery__nav.is-prev { left: 10px; }
+.gallery__nav.is-next { right: 10px; }
+.gallery__main .gallery__counter {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  width: auto;
+  height: auto;
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(43, 36, 48, 0.72);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
 }
 .gallery__thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; }
 .gallery__thumbs button {

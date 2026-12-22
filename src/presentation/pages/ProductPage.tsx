@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import type { Product } from "../../domain/catalog/entities.ts"
 import { formatPen } from "../../domain/catalog/money.ts"
@@ -20,6 +20,7 @@ import { useAuth } from "../auth/auth-context.ts"
 import { useCatalog } from "../catalog/catalog-context.ts"
 import { useCart } from "../cart/cart-context.ts"
 import { ProductCarousel } from "../components/ProductCarousel.tsx"
+import { ChevronLeftIcon, ChevronRightIcon } from "../components/Icons.tsx"
 import { ShareMenu } from "../components/ShareMenu.tsx"
 
 function ProductDetail({ product }: { product: Product }) {
@@ -32,6 +33,7 @@ function ProductDetail({ product }: { product: Product }) {
   const [photo, setPhoto] = useState<string | null>(product.image)
   const [showVideo, setShowVideo] = useState(Boolean(product.video))
   const [notice, setNotice] = useState("")
+  const touchStartX = useRef<number | null>(null)
 
   const related = useMemo(
     () => suggestRelatedProducts(container.listProducts(), product),
@@ -70,10 +72,33 @@ function ProductDetail({ product }: { product: Product }) {
   const stockLimit = variant?.stock ?? null
   const activePhoto = photo ?? selectedImage(product, selection)
   const showingVideo = Boolean(product.video) && showVideo
+  const activePhotoIndex = activePhoto ? Math.max(0, thumbs.indexOf(activePhoto)) : 0
+  const canSlide = thumbs.length > 1
+
+  function stepPhoto(delta: number) {
+    if (thumbs.length === 0) return
+    if (showingVideo) {
+      setShowVideo(false)
+      setPhoto(delta > 0 ? thumbs[0] : thumbs[thumbs.length - 1])
+      return
+    }
+    const nextIndex = (activePhotoIndex + delta + thumbs.length) % thumbs.length
+    setPhoto(thumbs[nextIndex])
+  }
   const interest = `https://wa.me/${store.whatsapp}?text=${encodeURIComponent(buildProductInterestMessage(product.name, auth.customer?.name))}`
 
   function choose(name: string, title: string) {
-    const next = { ...selection, [name]: title }
+    const next: Record<string, string> = { [name]: title }
+    for (const [otherName, otherTitle] of Object.entries(selection)) {
+      if (otherName === name) continue
+      if (isOptionAvailable(product, next, otherName, otherTitle)) {
+        next[otherName] = otherTitle
+      }
+    }
+    const nextVariant = findVariant(product, next)
+    if (nextVariant?.stock !== null && nextVariant?.stock !== undefined && nextVariant.stock > 0) {
+      setQuantity((current) => Math.min(current, nextVariant.stock!))
+    }
     setSelection(next)
     setPhoto(selectedImage(product, next))
     setShowVideo(false)
@@ -105,7 +130,20 @@ function ProductDetail({ product }: { product: Product }) {
       </button>
       <div className="product__layout">
         <div className="gallery">
-          <div className="gallery__main">
+          <div
+            className="gallery__main"
+            onTouchStart={(event) => {
+              touchStartX.current = event.touches[0]?.clientX ?? null
+            }}
+            onTouchEnd={(event) => {
+              const start = touchStartX.current
+              touchStartX.current = null
+              if (start === null || (!canSlide && !product.video)) return
+              const delta = event.changedTouches[0].clientX - start
+              if (delta < -40) stepPhoto(1)
+              if (delta > 40) stepPhoto(-1)
+            }}
+          >
             {showingVideo ? (
               <video src={product.video ?? undefined} controls playsInline preload="metadata" poster={activePhoto ?? undefined} />
             ) : activePhoto ? (
@@ -113,6 +151,29 @@ function ProductDetail({ product }: { product: Product }) {
             ) : (
               <span>NaNa</span>
             )}
+            {canSlide && !showingVideo ? (
+              <>
+                <button
+                  type="button"
+                  className="gallery__nav is-prev"
+                  aria-label="Foto anterior"
+                  onClick={() => stepPhoto(-1)}
+                >
+                  <ChevronLeftIcon />
+                </button>
+                <button
+                  type="button"
+                  className="gallery__nav is-next"
+                  aria-label="Foto siguiente"
+                  onClick={() => stepPhoto(1)}
+                >
+                  <ChevronRightIcon />
+                </button>
+                <span className="gallery__counter" aria-hidden="true">
+                  {activePhotoIndex + 1} / {thumbs.length}
+                </span>
+              </>
+            ) : null}
           </div>
           {(product.video || thumbs.length > 1) && (
             <div className="gallery__thumbs">
